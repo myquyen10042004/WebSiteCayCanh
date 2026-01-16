@@ -1,0 +1,172 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - CayCanhWeb</title>
+
+    <!-- Bootstrap -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <!-- FontAwesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="~/css/Customer/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/Customer/Layout.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/Customer/CayCanh.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/Customer/GioHang.css" asp-append-version="true" />
+
+
+</head>
+
+<body>
+
+<div class="header-wrapper header-fixed">
+    <div class="header-box">
+
+        <!-- LOGO -->
+        <div class="logo">Queen</div>
+
+        <!-- MENU -->
+        <nav class="d-flex align-items-center gap-4 flex-wrap">
+
+            <a asp-area="" asp-controller="Home" asp-action="Index" class="menu-item">Trang chủ</a>
+            <a asp-area="Customer" asp-controller="CayCanh" asp-action="Index" class="menu-item">Cây cảnh</a>
+            <a asp-area="Customer" asp-controller="ChonCayCanhPhuHop" asp-action="About" class="menu-item">Cây cảnh phù hợp cho bạn</a>
+            <!-- SEARCH -->
+          <div class="search-box">
+                <input type="text" class="search-input" id="searchKeyword" placeholder="Tìm kiếm cây cảnh..." />
+                <button class="search-btn" onclick="searchCay()">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </button>
+            </div>
+
+
+
+            <!-- CART -->
+            <a asp-area="Customer" asp-controller="GioHang" asp-action="DonHang" class="menu-icon">
+                <i class="fa-solid fa-cart-shopping"></i>
+            </a>
+
+        
+            @{
+                var tenDangNhap = Context.Session.GetString("TenDangNhap");
+            }
+
+            @if (string.IsNullOrEmpty(tenDangNhap))
+            {
+                <a asp-area="" asp-controller="DangNhap" asp-action="DangNhap" class="menu-item">
+                    Đăng nhập <i class="fa-regular fa-user ms-1"></i>
+                </a>
+            }
+            else
+            {
+                <div class="user-area" onclick="toggleUserMenu()">
+                    <i class="fa-solid fa-user text-success"></i>
+                    <span class="text-success fw-bold">@tenDangNhap</span>
+
+                    <div id="userMenu" class="user-menu">
+
+                        <div class="user-header">
+                            <img src="/images/user.jpg" class="avatar" />
+                            <div>
+                                <p class="username">@tenDangNhap</p>
+                            </div>
+                        </div>
+
+                        <a asp-area="Customer" asp-controller="DatHang" asp-action="CuaToi" class="menu-item">
+                            <i class="fa-solid fa-box"></i> Đơn hàng của tôi
+                        </a>
+
+
+                        <a asp-area="Customer" asp-controller="TaiKhoanCuaToi" asp-action="ThongTin" class="menu-item">
+                            <i class="fa-solid fa-box"></i> Tài khoản của tôi
+                        </a>
+
+                        <a href="/DangNhap/DangXuat" class="menu-item logout">
+                            <i class="fa-solid fa-right-from-bracket"></i> Đăng xuất
+                        </a>
+
+                    </div>
+                </div>
+            }
+        </nav>
+    </div>
+</div>
+
+<!-- ================= BODY ================= -->
+<div class="body-wrapper">
+    <main class="body-box">
+        @RenderBody()
+    </main>
+</div>
+
+<!-- ================= FOOTER ================= -->
+<footer class="footer-wrapper mt-5">
+    <div class="footer-box">
+        <div class="footer-col">
+            <h5 class="footer-title">Queen</h5>
+            <p>Địa chỉ: 123 Hoa Cảnh, Quận 1, TP.HCM</p>
+            <p>Số điện thoại: 0123 456 789</p>
+            <p>Email: queen@caycanh.vn</p>
+        </div>
+
+        <div class="footer-col">
+            <h5 class="footer-title">Thông tin chung</h5>
+            <a href="#">Về cây cảnh</a>
+            <a href="#">Liên hệ</a>
+            <a href="#">Tin tức & sự kiện</a>
+        </div>
+    </div>
+</footer>
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    function toggleUserMenu() {
+        document.getElementById("userMenu").classList.toggle("active");
+    }
+
+    document.addEventListener("click", function (e) {
+        const menu = document.getElementById("userMenu");
+        const userArea = document.querySelector(".user-area");
+
+        if (!menu) return;
+
+        if (!menu.contains(e.target) && !userArea.contains(e.target)) {
+            menu.classList.remove("active");
+        }
+    });
+
+   function searchCay() {
+        let keyword = document.getElementById("searchKeyword").value.trim();
+        if (keyword !== "") {
+            window.location = "/CayCanh?keyword=" + encodeURIComponent(keyword);
+        }
+    }
+
+</script>
+
+@await RenderSectionAsync("Scripts", required: false)
+
+<!-- CHATBOT -->
+<div id="chatbot-toggle">🌱</div>
+
+<div id="chatbot-box">
+    <div class="chatbot-header">
+        🌱 Trợ lý Cây Cảnh
+        <span onclick="closeChatbot()">✖</span>
+    </div>
+
+    <div id="chatbot-messages"></div>
+
+    <div class="chatbot-input">
+        <input type="text" id="chatbot-text" placeholder="Hỏi về cây, giá, tồn kho..." />
+        <button onclick="sendChat()">Gửi</button>
+    </div>
+</div>
+
+<link rel="stylesheet" href="~/css/Customer/chatbot.css" />
+<script src="~/js/chatbot.js"></script>
+</body>
+</html>

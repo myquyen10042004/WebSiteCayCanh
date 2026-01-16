@@ -1,0 +1,165 @@
+@{
+    ViewData["Title"] = "Quản lý tồn kho";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="fw-bold">📦 Quản lý tồn kho</h3>
+
+    <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addTonKhoModal">
+        <i class="fa fa-plus"></i> Thêm tồn kho
+    </button>
+</div>
+
+<table class="table table-bordered table-hover align-middle">
+    <thead class="table-success">
+        <tr>
+            <th >Mã</th>
+            <th>Tên cây</th>
+            <th>Tồn kho</th>
+            <th>Ngày cập nhật</th>
+            <th>Thao tác</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.TonKhoID</td>
+                <td>@item.CayCanh.TenCay</td>
+                <td>@item.SoLuongTon</td>
+                <td>@item.NgayCapNhat?.ToString("dd/MM/yyyy HH:mm")</td>
+                <td>
+
+                    <!-- Nút sửa -->
+                    <button class="btn btn-warning btn-sm btn-edit"
+                            data-id="@item.TonKhoID"
+                            data-soluong="@item.SoLuongTon">
+                        <i class="fa fa-edit"></i>
+                    </button>
+
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<!-- ========================================================= -->
+<!-- MODAL THÊM TỒN KHO -->
+<!-- ========================================================= -->
+<div class="modal fade" id="addTonKhoModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="formAddTonKho">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title">Thêm tồn kho mới</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+
+                    <div class="mb-3">
+                        <label class="fw-semibold">Chọn cây cảnh</label>
+                        <select class="form-select" name="CayCanhID" required>
+                            <option value="">-- Chọn cây --</option>
+                            @foreach (var cay in ViewBag.CayCanh)
+                            {
+                                <option value="@cay.CayCanhID">@cay.TenCay</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="fw-semibold">Số lượng tồn</label>
+                        <input type="number" name="SoLuongTon" class="form-control" min="0" required />
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-success" type="submit">Lưu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- MODAL SỬA TỒN KHO -->
+<!-- ========================================================= -->
+<div class="modal fade" id="editTonKhoModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="formEditTonKho">
+
+                <div class="modal-header bg-warning">
+                    <h5 class="modal-title">Cập nhật tồn kho</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+
+                    <input type="hidden" id="editTonKhoID" name="TonKhoID" />
+
+                    <div class="mb-3">
+                        <label class="fw-semibold">Số lượng mới</label>
+                        <input type="number" id="editSoLuong" name="SoLuongTon" class="form-control" min="0" required />
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-warning" type="submit">Cập nhật</button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    // ================== THÊM TỒN KHO ==================
+    $("#formAddTonKho").on("submit", function (e) {
+        e.preventDefault();
+
+        var formData = $(this).serialize();
+
+        $.post("/QuanLyTonKho/ThemTonKho", formData, function (res) {
+            if (res.success) {
+                alert("Thêm tồn kho thành công!");
+                location.reload();
+            } else {
+                alert(res.message);
+            }
+        }).fail(function () {
+            alert("Lỗi kết nối server!");
+        });
+    });
+
+    // ================== MỞ MODAL SỬA ==================
+    $(document).on("click", ".btn-edit", function () {
+        $("#editTonKhoID").val($(this).data("id"));
+        $("#editSoLuong").val($(this).data("soluong"));
+        $("#editTonKhoModal").modal("show");
+    });
+
+    // ================== SUBMIT SỬA ==================
+    $("#formEditTonKho").on("submit", function (e) {
+        e.preventDefault();
+
+        var formData = $(this).serialize();
+
+        $.post("/QuanLyTonKho/CapNhatTonKho", formData, function (res) {
+            if (res.success) {
+                alert("Cập nhật thành công!");
+                location.reload();
+            } else {
+                alert(res.message);
+            }
+        }).fail(function () {
+            alert("Lỗi server!");
+        });
+    });
+</script>
+}

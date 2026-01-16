@@ -1,0 +1,119 @@
+.cart-title {
+    font-size: 36px;
+    font-weight: 700;
+    color: #ffffff;
+    text-align: center;
+    margin-top: 30px;   
+    margin-bottom: 40px; /
+}
+.cart-check {
+    width: 20px;
+    height: 20px;
+    margin-right: 15px;
+    cursor: pointer;
+    accent-color: #34a853; /* màu xanh đẹp */
+}
+
+/* GIỎ HÀNG RỘNG BẰNG HEADER */
+.cart-wrapper {
+    width: 95%;           
+    max-width: 1700px;    
+    margin: 140px auto 80px;
+}
+
+/* Hộp giỏ hàng */
+.cart-box {
+    background: #ffffff11;
+    border-radius: 18px;
+    padding: 25px;
+}
+
+/* Item */
+.cart-item {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    padding: 15px 0;
+}
+
+/* Ảnh SP */
+.cart-img {
+    width: 90px;
+    height: 90px;
+    border-radius: 12px;
+    object-fit: cover;
+}
+
+/* Thông tin */
+.cart-info {
+    flex-grow: 1;
+}
+
+.cart-name {
+    font-size: 18px;
+    font-weight: 600;
+    color: #fff;
+}
+
+.cart-price {
+    color: #a5d6a7;
+    margin-top: 3px;
+}
+
+/* Số lượng */
+.cart-qty {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.btn-qty {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background: #2e7d32;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+}
+
+/* Xóa */
+.btn-delete {
+    border: none;
+    background: transparent;
+    color: #ff5252;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+/* Gạch ngăn */
+.cart-divider {
+    height: 1px;
+    background: #ffffff44;
+}
+
+/* Tổng tiền */
+.cart-total-box {
+    margin-top: 25px;
+    background: #1b5e20;
+    padding: 18px 25px;
+    border-radius: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: white;
+    font-size: 18px;
+}
+.total-left strong {
+    font-weight: 700;
+    color: #fff;
+}
+
+/* Nút mua */
+.btn-buy {
+    background: #76ff03;
+    padding: 10px 25px;
+    border-radius: 8px;
+    border: none;
+    font-weight: 600;
+}

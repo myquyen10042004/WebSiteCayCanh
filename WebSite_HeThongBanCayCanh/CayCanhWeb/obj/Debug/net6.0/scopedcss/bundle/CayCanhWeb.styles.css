@@ -1,0 +1,165 @@
+/* _content/CayCanhWeb/Views/Shared/_Layout.cshtml.rz.scp.css */
+/* ================================
+   🎨 TOÀN TRANG CHUNG
+================================ */
+html[b-x44s8ihuqc], body[b-x44s8ihuqc] {
+    height: 100%;
+    background-color: #E8F5E9; /* xanh lá nhạt dịu mắt */
+    color: #1B5E20; /* xanh đậm cho chữ */
+    font-family: 'Segoe UI', sans-serif;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+}
+
+/* NỘI DUNG CHÍNH CÓ THỂ DÃN GIỮA TRANG */
+main[b-x44s8ihuqc] {
+    flex: 1;
+}
+
+/* ================================
+   🌿 HEADER BO TRÒN
+================================ */
+header .rounded-pill[b-x44s8ihuqc] {
+    border-radius: 50px;
+    background-color: #ffffff;
+    box-shadow: 0 3px 6px rgba(46, 125, 50, 0.2);
+}
+
+header .fw-bold[b-x44s8ihuqc] {
+    color: #2E7D32; /* logo màu xanh lá */
+}
+
+header nav a[b-x44s8ihuqc] {
+    color: #1B5E20 !important;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+header nav a:hover[b-x44s8ihuqc] {
+    color: #2E7D32 !important;
+    text-decoration: underline;
+}
+
+/* Ô tìm kiếm */
+header form .form-control[b-x44s8ihuqc] {
+    border: 1px solid #81C784;
+}
+header form .form-control:focus[b-x44s8ihuqc] {
+    border-color: #43A047;
+    box-shadow: 0 0 6px rgba(46, 125, 50, 0.4);
+}
+header .btn-outline-dark[b-x44s8ihuqc] {
+    color: #2E7D32;
+    border-color: #2E7D32;
+}
+header .btn-outline-dark:hover[b-x44s8ihuqc] {
+    background-color: #2E7D32;
+    color: #fff;
+}
+
+/* Giỏ hàng và đăng nhập căn giữa */
+header nav[b-x44s8ihuqc] {
+    align-items: center;
+}
+
+/* ================================
+   📱 RESPONSIVE HEADER (DI ĐỘNG)
+================================ */
+@media (max-width: 992px) {
+    header nav[b-x44s8ihuqc] {
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        text-align: center;
+    }
+
+    header form[b-x44s8ihuqc] {
+        width: 100%;
+        margin-top: 10px;
+        justify-content: center;
+    }
+
+    header .form-control[b-x44s8ihuqc] {
+        width: 80% !important;
+    }
+}
+
+@media (max-width: 576px) {
+    header .fw-bold[b-x44s8ihuqc] {
+        font-size: 1.3rem;
+    }
+
+    header nav[b-x44s8ihuqc] {
+        gap: 8px;
+    }
+
+    header form .form-control[b-x44s8ihuqc] {
+        width: 100% !important;
+    }
+}
+
+/* ================================
+   🌼 FOOTER BO TRÒN
+================================ */
+footer[b-x44s8ihuqc] {
+    margin-top: auto;
+    background-color: transparent;
+    color: #1B5E20;
+}
+
+footer .rounded-4[b-x44s8ihuqc] {
+    border-radius: 30px;
+    background-color: #ffffff;
+    box-shadow: 0 -3px 8px rgba(46, 125, 50, 0.2);
+    padding: 40px;
+}
+
+footer h5[b-x44s8ihuqc] {
+    color: #2E7D32;
+    font-weight: 700;
+    margin-bottom: 20px;
+}
+
+footer p[b-x44s8ihuqc] {
+    margin-bottom: 8px;
+    font-size: 0.95rem;
+}
+
+footer a[b-x44s8ihuqc] {
+    color: #1B5E20;
+    transition: all 0.3s ease;
+}
+
+footer a:hover[b-x44s8ihuqc] {
+    color: #2E7D32 !important;
+    text-decoration: underline;
+}
+
+/* ================================
+   📱 RESPONSIVE FOOTER
+================================ */
+@media (max-width: 768px) {
+    footer .row[b-x44s8ihuqc] {
+        text-align: center;
+    }
+
+    footer .col-md-6[b-x44s8ihuqc] {
+        margin-bottom: 25px;
+    }
+}
+
+/* ================================
+   💫 HIỆU ỨNG CHUNG
+================================ */
+.shadow-sm:hover[b-x44s8ihuqc] {
+    box-shadow: 0 6px 12px rgba(46, 125, 50, 0.25) !important;
+}
+
+.btn:focus[b-x44s8ihuqc],
+input:focus[b-x44s8ihuqc],
+a:focus[b-x44s8ihuqc] {
+    outline: none;
+    box-shadow: 0 0 4px rgba(46, 125, 50, 0.3);
+}

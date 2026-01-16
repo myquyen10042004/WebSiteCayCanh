@@ -1,0 +1,455 @@
+@model IEnumerable<CayCanhWeb.Models.KhachHang>
+@{
+    ViewData["Title"] = "Quản lý khách hàng";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3>Quản lý khách hàng</h3>
+        <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addModal">
+            <i class="fa fa-plus"></i> Thêm khách hàng
+        </button>
+    </div>
+
+    <table class="table table-bordered table-hover bg-white">
+        <thead class="table-success">
+            <tr>
+                <th>Họ tên</th>
+                <th>Giới tính</th>
+                <th>Ngày sinh</th>
+                <th>Địa chỉ</th>
+                <th>Tài khoản</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.HoTen</td>
+                    <td>@item.GioiTinh</td>
+                    <td>@item.NgaySinh?.ToString("dd/MM/yyyy")</td>
+                    <td>@item.DiaChi</td>
+
+                  <td>
+                    @if (item.TaiKhoan != null)
+                    {
+                        if (item.TaiKhoan.TrangThai == "Bị khóa")
+                        {
+                            <span class="badge text-dark"
+                                style="background-color:#f8d7da; cursor:pointer;"
+                                onclick="xemTaiKhoanChiTiet(@item.TaiKhoan.TaiKhoanID)">
+                                <i class="fa fa-lock text-danger me-1"></i>
+                                @item.TaiKhoan.TenDangNhap
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-success"
+                                style="cursor:pointer;"
+                                onclick="xemTaiKhoanChiTiet(@item.TaiKhoan.TaiKhoanID)">
+                                @item.TaiKhoan.TenDangNhap
+                            </span>
+                        }
+                    }
+                    else
+                    {
+                        <a asp-action="ThemTaiKhoan" asp-route-id="@item.KhachHangID"
+                        class="btn btn-sm btn-outline-primary">
+                            + Tạo tài khoản
+                        </a>
+                    }
+                </td>
+
+
+                    <td>
+                        <button class="btn btn-warning btn-sm editBtn"
+                                data-id="@item.KhachHangID"
+                                data-ten="@item.HoTen"
+                                data-gioitinh="@item.GioiTinh"
+                                data-ngay="@item.NgaySinh?.ToString("yyyy-MM-dd")"
+                                data-diachi="@item.DiaChi">
+                            <i class="fa fa-edit"></i>
+                        </button>
+
+                        <button class="btn btn-danger btn-sm deleteBtn"
+                                data-id="@item.KhachHangID">
+                            <i class="fa fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <!--  Vùng hiển thị chi tiết tài khoản (ẩn/hiện bằng JS) -->
+    <div id="taiKhoanChiTietContainer" class="mt-4" style="display:none;"></div>
+</div>
+
+<!--  Modal Thêm -->
+<div class="modal fade" id="addModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="addForm">
+                <div class="modal-header">
+                    <h5 class="modal-title">Thêm khách hàng</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label>Họ tên</label>
+                        <input name="HoTen" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label>Giới tính</label>
+                        <select name="GioiTinh" class="form-select">
+                            <option>Nam</option>
+                            <option>Nữ</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                         <label for="NgaySinh" class="form-label">Ngày sinh</label>
+                         <input type="date" class="form-control" id="NgaySinh" name="NgaySinh" />
+                    </div>
+                    <div class="mb-3">
+                        <label>Địa chỉ</label>
+                        <input name="DiaChi" class="form-control" />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-success">Lưu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!--  Modal Sửa -->
+<div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="editForm">
+                <input type="hidden" name="KhachHangID" id="edit-id" />
+                <div class="modal-header">
+                    <h5 class="modal-title">Cập nhật thông tin khách hàng</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label>Họ tên</label>
+                        <input name="HoTen" id="edit-ten" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label>Giới tính</label>
+                        <select name="GioiTinh" id="edit-gioitinh" class="form-select">
+                            <option>Nam</option>
+                            <option>Nữ</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label>Ngày sinh</label>
+                        <input name="NgaySinh" id="edit-ngay" type="date" class="form-control" />
+                        <div id="editNgayError" style="color:red; font-size:13px; margin-top:4px;"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label>Địa chỉ</label>
+                        <input name="DiaChi" id="edit-diachi" class="form-control" />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-warning">Cập nhật</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    // Thêm khách hàng
+    document.addEventListener("DOMContentLoaded", function () {
+        const inputNgaySinh = document.getElementById("NgaySinh");
+        const today = new Date();
+
+        // Giới hạn tuổi: từ 16 đến 150
+        const maxDate = new Date(today.getFullYear() - 16, today.getMonth(), today.getDate());
+        const minDate = new Date(today.getFullYear() - 150, today.getMonth(), today.getDate());
+
+        inputNgaySinh.setAttribute("min", minDate.toISOString().split("T")[0]);
+        inputNgaySinh.setAttribute("max", maxDate.toISOString().split("T")[0]);
+
+        // Tạo phần hiển thị lỗi ngay dưới ô nhập ngày sinh
+        let errorMsg = document.createElement("div");
+        errorMsg.id = "NgaySinhError";
+        errorMsg.style.color = "red";
+        errorMsg.style.fontSize = "13px";
+        errorMsg.style.marginTop = "4px";
+        inputNgaySinh.parentNode.appendChild(errorMsg);
+
+        // Kiểm tra tuổi mỗi khi người dùng thay đổi ngày sinh
+        inputNgaySinh.addEventListener("change", function () {
+            const ngaySinhValue = inputNgaySinh.value;
+            if (!ngaySinhValue) {
+                errorMsg.textContent = "Vui lòng chọn ngày sinh.";
+                return;
+            }
+
+            const ngaySinh = new Date(ngaySinhValue);
+            let tuoi = today.getFullYear() - ngaySinh.getFullYear();
+
+            if (
+                ngaySinh.getMonth() > today.getMonth() ||
+                (ngaySinh.getMonth() === today.getMonth() && ngaySinh.getDate() > today.getDate())
+            ) {
+                tuoi--;
+            }
+
+            // Hiển thị lỗi nếu không hợp lệ
+            if (tuoi < 16) {
+                errorMsg.textContent = "Khách hàng phải đủ 16 tuổi trở lên.";
+                inputNgaySinh.classList.add("is-invalid");
+            } else if (tuoi > 150) {
+                errorMsg.textContent = "Tuổi không hợp lệ (vượt quá 150).";
+                inputNgaySinh.classList.add("is-invalid");
+            } else {
+                errorMsg.textContent = "";
+                inputNgaySinh.classList.remove("is-invalid");
+            }
+        });
+    });
+
+    // Hàm thêm khách hàng bằng AJAX
+    $('#addForm').submit(function (e) {
+        e.preventDefault();
+
+        const inputNgaySinh = document.getElementById("NgaySinh");
+        const ngaySinhValue = inputNgaySinh.value;
+        const today = new Date();
+        const ngaySinh = new Date(ngaySinhValue);
+        let tuoi = today.getFullYear() - ngaySinh.getFullYear();
+        if (
+            ngaySinh.getMonth() > today.getMonth() ||
+            (ngaySinh.getMonth() === today.getMonth() && ngaySinh.getDate() > today.getDate())
+        ) {
+            tuoi--;
+        }
+
+        // Nếu tuổi không hợp lệ thì chặn gửi form
+        const errorMsg = document.getElementById("NgaySinhError");
+        if (!ngaySinhValue) {
+            errorMsg.textContent = "Vui lòng chọn ngày sinh.";
+            return;
+        }
+        if (tuoi < 16) {
+            errorMsg.textContent = "Khách hàng phải đủ 16 tuổi trở lên.";
+            inputNgaySinh.classList.add("is-invalid");
+            return;
+        }
+        if (tuoi > 150) {
+            errorMsg.textContent = "Tuổi không hợp llệ (vượt quá 150).";
+            inputNgaySinh.classList.add("is-invalid");
+            return;
+        }
+
+        errorMsg.textContent = "";
+        inputNgaySinh.classList.remove("is-invalid");
+
+        // Nếu hợp lệ thì tiếp tục AJAX
+        var formData = $(this).serialize();
+
+        $.ajax({
+            url: '/QuanLyKhachHang/Create',
+            type: 'POST',
+            data: formData,
+            success: function (response) {
+                if (confirm("Bạn có muốn tạo tài khoản cho khách hàng này không?")) {
+                    window.location.href = '/QuanLyKhachHang/ThemTaiKhoan/' + response.id;
+                } else {
+                    alert('Đã lưu thông tin khách hàng.');
+                    location.reload();
+                }
+            },
+            error: function (xhr) {
+                alert('Lỗi khi thêm khách hàng: ' + xhr.responseText);
+            }
+        });
+    });
+
+    // Mở Form sửa khách hàng 
+    $('.editBtn').click(function () {
+        $('#edit-id').val($(this).data('id'));
+        $('#edit-ten').val($(this).data('ten'));
+        $('#edit-gioitinh').val($(this).data('gioitinh'));
+        $('#edit-ngay').val($(this).data('ngay'));
+        $('#edit-diachi').val($(this).data('diachi'));
+        $('#editModal').modal('show');
+    });
+
+    // Cập nhật khách hàng
+        document.addEventListener("DOMContentLoaded", function () {
+        const inputNgay = document.getElementById("edit-ngay");
+        const errorMsg = document.getElementById("editNgayError");
+        const today = new Date();
+
+        // Giới hạn: từ 150 tuổi đến 16 tuổi
+        const minDate = new Date(today.getFullYear() - 150, today.getMonth(), today.getDate());
+        const maxDate = new Date(today.getFullYear() - 16, today.getMonth(), today.getDate());
+        inputNgay.setAttribute("min", minDate.toISOString().split("T")[0]);
+        inputNgay.setAttribute("max", maxDate.toISOString().split("T")[0]);
+
+        // Khi người dùng thay đổi ngày sinh → cập nhật thông báo ngay
+        inputNgay.addEventListener("change", function () {
+            const val = inputNgay.value;
+            if (!val) {
+                errorMsg.textContent = "Vui lòng chọn ngày sinh.";
+                return;
+            }
+
+            const dob = new Date(val);
+            let tuoi = today.getFullYear() - dob.getFullYear();
+            if (
+                dob.getMonth() > today.getMonth() ||
+                (dob.getMonth() === today.getMonth() && dob.getDate() > today.getDate())
+            ) {
+                tuoi--;
+            }
+
+            if (tuoi < 16) {
+                errorMsg.textContent = " Khách hàng phải đủ 16 tuổi trở lên.";
+            } else if (tuoi > 150) {
+                errorMsg.textContent = "Tuổi không hợp lệ (vượt quá 150).";
+            } else {
+                errorMsg.textContent = "";
+            }
+        });
+    });
+
+    // Xử lý khi submit form cập nhật
+    $('#editForm').submit(function (e) {
+        const inputNgay = document.getElementById("edit-ngay");
+        const errorMsg = document.getElementById("editNgayError");
+        const val = inputNgay.value;
+        const today = new Date();
+        if (!val) return;
+
+        const dob = new Date(val);
+        let tuoi = today.getFullYear() - dob.getFullYear();
+        if (
+            dob.getMonth() > today.getMonth() ||
+            (dob.getMonth() === today.getMonth() && dob.getDate() > today.getDate())
+        ) {
+            tuoi--;
+        }
+
+ 
+        if (tuoi < 16) {
+            errorMsg.textContent = "Khách hàng phải đủ 16 tuổi trở lên.";
+            inputNgay.classList.add("is-invalid");
+            return; 
+        } else if (tuoi > 150) {
+            errorMsg.textContent = "Tuổi không hợp lệ (vượt quá 150).";
+            inputNgay.classList.add("is-invalid");
+            return;
+        } else {
+            errorMsg.textContent = "";
+            inputNgay.classList.remove("is-invalid");
+        }
+
+        e.preventDefault();
+        var formData = $(this).serialize();
+
+        $.ajax({
+            url: '/QuanLyKhachHang/Edit',
+            type: 'POST',
+            data: formData,
+            success: function () {
+                alert('Cập nhật thông tin thành công!');
+                location.reload();
+            },
+            error: function (xhr) {
+                alert('Lỗi khi cập nhật: ' + xhr.responseText);
+            }
+        });
+    });
+
+    // Xóa khách hàng
+    $('.deleteBtn').click(function () {
+        if (confirm('Bạn có chắc muốn xóa khách hàng này không?')) {
+            $.post('/QuanLyKhachHang/Delete/' + $(this).data('id'), function () {
+                alert('Đã xóa khách hàng!');
+                location.reload();
+            }).fail(function (xhr) {
+                alert('Lỗi khi xóa: ' + xhr.responseText);
+            });
+        }
+    });
+
+  //Hiển thị chi tiết tài khoản 
+    function xemTaiKhoanChiTiet(id) {
+        $.get('/QuanLyKhachHang/TaiKhoanChiTiet/' + id, function (html) {
+            $('body').append(html);
+        }).fail(function () {
+            alert(" Không thể tải chi tiết tài khoản.");
+        });
+    }
+
+// Đóng chi tiết tài khoản
+function dongTaiKhoanChiTiet() {
+    $('#overlayTaiKhoan').fadeOut(200, function () {
+        $(this).remove();
+    });
+}
+
+// Xóa tài khoản
+function xoaTaiKhoan(id) {
+    if (confirm('Bạn có chắc muốn xóa tài khoản này không?')) {
+        $.ajax({
+            url: '/QuanLyKhachHang/XoaTaiKhoan/' + id,
+            type: 'POST',
+            success: function () {
+                alert('Đã xóa tài khoản!');
+                $('#overlayTaiKhoan').fadeOut(200, function () { $(this).remove(); });
+                location.reload();
+            },
+            error: function (xhr) {
+                alert('Lỗi khi xóa tài khoản: ' + xhr.responseText);
+            }
+        });
+    }
+}
+
+
+
+// Hiển thị form sửa tài khoản
+function hienFormSuaTaiKhoan(id) {
+    $.get('/QuanLyKhachHang/SuaTaiKhoan/' + id, function (html) {
+        $('body').append(html);
+    }).fail(function () {
+        alert("Không thể tải form sửa tài khoản.");
+    });
+}
+
+// Đóng form sửa
+function dongFormSuaTaiKhoan() {
+    $('#overlaySuaTaiKhoan').fadeOut(200, function () { $(this).remove(); });
+}
+
+function khoaMoTaiKhoan(id, khoa) {
+    const action = khoa ? "khóa" : "mở khóa";
+    if (confirm(`Bạn có chắc muốn ${action} tài khoản này không?`)) {
+        $.post('/QuanLyKhachHang/KhoaMoTaiKhoan', { id: id, khoa: khoa }, function (res) {
+            alert(res.message);
+            xemTaiKhoanChiTiet(id);
+        }).fail(function (xhr) {
+            alert('Lỗi khi cập nhật trạng thái: ' + xhr.responseText);
+        });
+    }
+}
+
+</script>
+}

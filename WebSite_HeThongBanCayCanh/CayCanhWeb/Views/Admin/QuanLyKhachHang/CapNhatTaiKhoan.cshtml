@@ -1,0 +1,156 @@
+@model CayCanhWeb.Models.TaiKhoan
+@{
+    ViewBag.Title = "Cập nhật tài khoản";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container mt-5">
+    <div class="card shadow-lg border-0">
+        <!-- HEADER -->
+        <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">
+                <i class="fa-solid fa-pen-to-square me-2"></i> Cập nhật tài khoản
+            </h5>
+            <a asp-action="Index" asp-controller="QuanLyKhachHang" class="btn btn-light btn-sm text-success">
+                <i class="fa-solid fa-arrow-left me-1"></i> Quay lại
+            </a>
+        </div>
+
+        <!-- BODY -->
+        <div class="card-body">
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger">@TempData["Error"]</div>
+            }
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success">@TempData["Success"]</div>
+            }
+
+            <!-- FORM -->
+            <form asp-action="CapNhatTaiKhoan" asp-controller="QuanLyKhachHang" method="post" id="updateAccountForm" novalidate>
+                @Html.AntiForgeryToken()
+                @Html.HiddenFor(m => m.TaiKhoanID)
+
+ 
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Tên đăng nhập</label>
+                    @Html.TextBoxFor(m => m.TenDangNhap, new { @class = "form-control", @readonly = "readonly" })
+                </div>
+
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Email</label>
+                    @Html.TextBoxFor(m => m.Email, new
+                    {
+                        @class = "form-control",
+                        @id = "email",
+                        @type = "email",
+                        placeholder = "Nhập email hợp lệ, ví dụ: ten@gmail.com",
+                        required = "required"
+                    })
+                    <div id="emailError" class="text-danger small mt-1"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Điện thoại</label>
+                    @Html.TextBoxFor(m => m.DienThoai, new
+                    {
+                        @class = "form-control",
+                        @id = "phone",
+                        @type = "tel",
+                        placeholder = "Nhập số điện thoại (10 số, bắt đầu bằng 0)",
+                        pattern = "^0\\d{9}$",
+                        required = "required"
+                    })
+                    <div id="phoneError" class="text-danger small mt-1"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Vai trò</label>
+                    @Html.DropDownListFor(
+                        m => m.VaiTroID,
+                        new SelectList(ViewBag.VaiTros ?? new List<object>(), "VaiTroID", "TenVaiTro", Model.VaiTroID),
+                        "-- Chọn vai trò --",
+                        new { @class = "form-select" })
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Trạng thái</label>
+                    @Html.DropDownListFor(
+                        m => m.TrangThai,
+                        new SelectList(
+                            new[] {
+                                new { Value = "Hoạt động", Text = "Hoạt động" },
+                                new { Value = "Bị khóa", Text = "Bị khóa" }
+                            },
+                            "Value", "Text", Model.TrangThai),
+                        new { @class = "form-select" })
+                </div>
+
+                <!-- BUTTON -->
+                <div class="text-end mt-4">
+                    <a asp-action="Index" asp-controller="QuanLyKhachHang" class="btn btn-secondary me-2">
+                        <i class="fa-solid fa-xmark me-1"></i> Hủy
+                    </a>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fa-solid fa-floppy-disk me-1"></i> Lưu thay đổi
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const form = document.getElementById("updateAccountForm");
+        const emailInput = document.getElementById("email");
+        const phoneInput = document.getElementById("phone");
+        const emailError = document.getElementById("emailError");
+        const phoneError = document.getElementById("phoneError");
+
+        form.addEventListener("submit", function (e) {
+            let valid = true;
+
+            //Ràng buộc định dạng email
+            const email = emailInput.value.trim();
+            const emailRegex = /^[^\s@@]+@@[^\s@@]+\.[^\s@@]+$/;
+            if (!email) {
+                emailError.textContent = "Vui lòng nhập email.";
+                emailInput.classList.add("is-invalid");
+                valid = false;
+            } else if (!emailRegex.test(email)) {
+                emailError.textContent = "Định dạng email không hợp lệ (ví dụ: ten@gmail.com).";
+                emailInput.classList.add("is-invalid");
+                valid = false;
+            } else {
+                emailError.textContent = "";
+                emailInput.classList.remove("is-invalid");
+            }
+
+            // Ràng buộc định dang số điện thoại 
+            const phone = phoneInput.value.trim();
+            const phoneRegex = /^0\d{9}$/; 
+            if (!phone) {
+                phoneError.textContent = "Vui lòng nhập số điện thoại.";
+                phoneInput.classList.add("is-invalid");
+                valid = false;
+            } else if (!phoneRegex.test(phone)) {
+                phoneError.textContent = "Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 0.";
+                phoneInput.classList.add("is-invalid");
+                valid = false;
+            } else {
+                phoneError.textContent = "";
+                phoneInput.classList.remove("is-invalid");
+            }
+
+            if (!valid) {
+                e.preventDefault();
+                return false;
+            }
+        });
+    });
+</script>
+}

@@ -1,0 +1,146 @@
+@model CayCanhWeb.Models.KhachHang
+@{
+    ViewData["Title"] = "Tạo tài khoản cho khách hàng";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container mt-4">
+    <h3 class="fw-bold mb-4 text-success">
+        Tạo tài khoản cho <span class="text-success">@Model.HoTen</span>
+    </h3>
+
+    <form id="createAccountForm" method="post" novalidate>
+        <div class="mb-3">
+            <label class="form-label fw-bold">Tên đăng nhập</label>
+            <input name="TenDangNhap" id="TenDangNhap" class="form-control"
+                   placeholder="Nhập tên đăng nhập..." required minlength="4" maxlength="30" />
+            <div id="usernameError" class="text-danger small mt-1"></div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold">Mật khẩu</label>
+            <input name="MatKhau" id="MatKhau" type="password" class="form-control"
+                   placeholder="Ít nhất 8 ký tự, gồm chữ và số" required />
+            <div id="passwordError" class="text-danger small mt-1"></div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold">Email</label>
+            <input name="Email" id="Email" type="email" class="form-control"
+                   placeholder="vd: ten@gmail.com" required />
+            <div id="emailError" class="text-danger small mt-1"></div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold">Điện thoại</label>
+            <input name="DienThoai" id="DienThoai" class="form-control"
+                   placeholder="10 số, bắt đầu bằng 0" required pattern="^0\d{9}$" />
+            <div id="phoneError" class="text-danger small mt-1"></div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold">Vai trò</label>
+            <select name="VaiTroID" id="VaiTroID" class="form-select" required>
+                <option value="">-- Chọn vai trò --</option>
+                @foreach (var v in ViewBag.VaiTro)
+                {
+                    <option value="@v.VaiTroID">@v.TenVaiTro</option>
+                }
+            </select>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-success">
+                <i class="fa-solid fa-user-plus me-1"></i> Tạo tài khoản
+            </button>
+            <a asp-action="Index" class="btn btn-secondary">
+                <i class="fa-solid fa-xmark me-1"></i> Hủy
+            </a>
+        </div>
+    </form>
+</div>
+
+
+
+@section Scripts {
+    @Html.Raw(@"
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('createAccountForm');
+        const username = document.getElementById('TenDangNhap');
+        const password = document.getElementById('MatKhau');
+        const email = document.getElementById('Email');
+        const phone = document.getElementById('DienThoai');
+
+        const usernameError = document.getElementById('usernameError');
+        const passwordError = document.getElementById('passwordError');
+        const emailError = document.getElementById('emailError');
+        const phoneError = document.getElementById('phoneError');
+
+        form.addEventListener('submit', function (e) {
+            let valid = true;
+
+            // Kiểm tra tên đăng nhập
+
+            if (username.value.trim().length < 4) {
+                usernameError.textContent = 'Tên đăng nhập phải có ít nhất 4 ký tự.';
+                username.classList.add('is-invalid');
+                username.classList.remove('is-valid');
+                valid = false;
+            } else {
+                usernameError.textContent = '';
+                username.classList.remove('is-invalid');
+                username.classList.add('is-valid');
+            }
+
+            // Kiểm tra mật khẩu
+
+            const pass = password.value.trim();
+            const passRegex = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d!@#$%^&*]{8,}$/;
+            if (!passRegex.test(pass)) {
+                passwordError.textContent = 'Mật khẩu phải có ít nhất 8 ký tự, gồm chữ và số.';
+                password.classList.add('is-invalid');
+                password.classList.remove('is-valid');
+                valid = false;
+            } else {
+                passwordError.textContent = '';
+                password.classList.remove('is-invalid');
+                password.classList.add('is-valid');
+            }
+
+            // Kiểm tra email
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email.value.trim())) {
+                emailError.textContent = 'Email không hợp lệ (vd: ten@gmail.com).';
+                email.classList.add('is-invalid');
+                email.classList.remove('is-valid');
+                valid = false;
+            } else {
+                emailError.textContent = '';
+                email.classList.remove('is-invalid');
+                email.classList.add('is-valid');
+            }
+
+            // Kiểm tra số điện thoại
+            const phoneRegex = /^0\d{9}$/;
+            if (!phoneRegex.test(phone.value.trim())) {
+                phoneError.textContent = 'Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 0.';
+                phone.classList.add('is-invalid');
+                phone.classList.remove('is-valid');
+                valid = false;
+            } else {
+                phoneError.textContent = '';
+                phone.classList.remove('is-invalid');
+                phone.classList.add('is-valid');
+            }
+
+            // Nếu có lỗi, ngăn submit
+            if (!valid) {
+                e.preventDefault();
+                return false;
+            }
+        });
+    });
+</script>
+")
+}

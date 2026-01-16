@@ -1,0 +1,179 @@
+@model IEnumerable<CayCanhWeb.Models.DonHang>
+
+@{
+    ViewData["Title"] = "Quản lý đơn hàng";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+@functions {
+    string GetStatusColor(string status)
+    {
+        return status switch
+        {
+            "Chờ xác nhận" => "yellow",
+            "Đã xác nhận" => "orange",
+            "Đang giao hàng" => "purple",
+            "Đã nhận hàng" => "green",
+            "Đã hủy" => "red",
+            _ => "gray"
+        };
+    }
+}
+
+<link rel="stylesheet" href="~/css/Admin/DonHang.css" />
+
+<div class="donhang-container">
+
+    <!-- ====== THỐNG KÊ ====== -->
+    <div class="stat-box-wrapper">
+        <div class="stat-box">
+            <p class="stat-title">Tổng số đơn hàng thành công</p>
+            <p class="stat-number text-order">@ViewBag.TongDon</p>
+        </div>
+
+        <div class="stat-box">
+            <p class="stat-title">Tổng doanh thu</p>
+            <p class="stat-number text-money">
+                @String.Format("{0:#,0} đ", ViewBag.TongDoanhThu)
+            </p>
+        </div>
+    </div>
+
+    <!-- ====== BỘ LỌC TRẠNG THÁI ====== -->
+    <div class="filter-wrapper">
+        <button class="filter-btn active" data-status="all">Tất cả</button>
+        <button class="filter-btn yellow" data-status="Chờ xác nhận">Chờ xác nhận</button>
+        <button class="filter-btn orange" data-status="Đã xác nhận">Đã xác nhận</button>
+        <button class="filter-btn pink" data-status="Đang giao hàng">Đang giao hàng</button>
+        <button class="filter-btn blue" data-status="Đã nhận hàng">Đã nhận hàng</button>
+        <button class="filter-btn red" data-status="Đã hủy">Đã hủy</button>
+    </div>
+
+    <!-- ====== BẢNG DANH SÁCH ĐƠN HÀNG ====== -->
+    <div id="donhang-list">
+        <table class="table table-bordered table-hover mt-3">
+            <thead class="table-success">
+                <tr>
+                    <th>Mã đơn</th>
+                    <th>Khách hàng</th>
+                    <th>Số điện thoại</th>
+                    <th>Địa chỉ giao</th>
+                    <th>Ngày đặt</th>
+                    <th>Tổng tiền</th>
+                    <th>Trạng thái</th>
+                    <th>Phương thức</th>
+                    <th>Đơn hàng</th>
+                </tr>
+            </thead>
+
+            <tbody id="order-body">
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.DonHangID</td>
+                        <td>@item.TenNguoiNhan</td>
+                        <td>@item.SDTNguoiNhan</td>
+                        <td>@item.DiaChiGiaoHang</td>
+                        <td>@item.NgayDat?.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@String.Format("{0:#,0} đ", item.TongTien)</td>
+                        <td>
+                        <span class="badge badge-@GetStatusColor(item.TrangThai!)">
+                            @item.TrangThai
+                        </span>
+                        </td>
+                        <td>@item.PhuongThucThanhToan</td>
+                       <td>
+                            <button class="btn btn-info btn-sm btn-detail" data-id="@item.DonHangID">
+                                Xem chi tiết
+                            </button>
+                        </td>
+
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<!-- ================= MODAL CHI TIẾT ĐƠN ================= -->
+<div class="modal fade" id="modalDetail" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title">Chi tiết đơn hàng</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body" id="detail-body">
+                <!-- Nội dung chi tiết sẽ được load bằng Ajax -->
+                <p class="text-center text-secondary m-0">Đang tải dữ liệu...</p>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // ================== LỌC ĐƠN THEO TRẠNG THÁI ==================
+        document.querySelectorAll(".filter-btn").forEach(btn => {
+            btn.addEventListener("click", function () {
+
+                // đổi nút active
+                document.querySelectorAll(".filter-btn").forEach(x => x.classList.remove("active"));
+                this.classList.add("active");
+
+                let status = this.dataset.status;
+
+                // Gửi Ajax lấy danh sách mới
+                $.get("/QuanLyDonHang/LocDonHang", { trangThai: status }, function (html) {
+                    // Chỉ cập nhật tbody thay vì toàn bộ bảng
+                    $("#order-body").html(html);
+                });
+            });
+        });
+
+        // ================== XEM CHI TIẾT (MỞ MODAL) ==================
+     
+        $(document).on("click", ".btn-detail", function () {
+
+            let id = $(this).data("id");
+
+            $("#detail-body").html("<p class='text-center text-secondary'>Đang tải...</p>");
+            $("#modalDetail").modal("show");
+
+            $.get("/QuanLyDonHang/ChiTietDonHang", { id: id }, function (res) {
+                $("#detail-body").html(res);
+            }).fail(function () {
+                $("#detail-body").html("<p class='text-danger text-center'>Lỗi tải dữ liệu!</p>");
+            });
+        });
+
+        // ================== XỬ LÝ TRẠNG THÁI ĐƠN HÀNG ==================
+        $(document).on("click", ".action-btn", function () {
+
+            let id = $(this).data("id");
+            let action = $(this).data("action");
+
+            if (!confirm("Bạn chắc chắn muốn thực hiện thao tác này?")) return;
+
+            $.post("/QuanLyDonHang/CapNhatTrangThai", { id: id, action: action }, function (res) {
+
+                if (res.success) {
+                    alert(res.message);
+
+                    // Reload modal
+                    $.get("/QuanLyDonHang/ChiTietDonHang", { id: id }, function (html) {
+                        $("#detail-body").html(html);
+                    });
+
+                    // Reload bảng
+                    $(".filter-btn.active").click();
+                } else {
+                    alert(res.message);
+                }
+            });
+        });
+    </script>
+}

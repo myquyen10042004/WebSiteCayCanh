@@ -1,0 +1,60 @@
+@model CayCanhWeb.Models.TaiKhoan
+
+<!-- Overlay toàn màn hình -->
+<div id="overlayTaiKhoan" class="position-fixed top-0 start-0 w-100 h-100 bg-dark bg-opacity-50 d-flex align-items-center justify-content-center"
+     style="z-index: 1055;">
+    <div class="card shadow-lg p-4" style="width: 500px; max-width: 95%;">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="text-success mb-0">
+                <i class="fa fa-user"></i> Chi tiết tài khoản
+            </h5>
+            <button class="btn btn-sm btn-outline-secondary" onclick="dongTaiKhoanChiTiet()">
+                <i class="fa fa-times"></i>
+            </button>
+        </div>
+
+        <div class="mb-2">
+            <p><b>Tên đăng nhập:</b> @Model.TenDangNhap</p>
+            <p><b>Email:</b> @Model.Email</p>
+            <p><b>Điện thoại:</b> @Model.DienThoai</p>
+            <p><b>Vai trò:</b> @(Model.VaiTro?.TenVaiTro)</p>
+            <p><b>Trạng thái:</b> @Model.TrangThai</p>
+            <p><b>Ngày tạo:</b> @Model.NgayTao.ToString("dd/MM/yyyy")</p>
+        </div>
+
+            <div class="d-flex justify-content-center gap-3 flex-wrap">
+
+                @if (Model.TrangThai == "Bị khóa")
+                {
+                    
+                    <button type="button" class="btn btn-success"
+                            onclick="khoaMoTaiKhoan(@Model.TaiKhoanID, false)">
+                        <i class="fa fa-lock-open me-1"></i> Mở khóa
+                    </button>
+                }
+                else
+                {
+                    
+                    <a asp-action="CapNhatTaiKhoan" asp-route-id="@Model.TaiKhoanID"
+                    class="btn btn-warning">
+                        <i class="fa-solid fa-pen-to-square me-1"></i> Sửa tài khoản
+                    </a>
+
+                    <button type="button" class="btn btn-info text-white"
+                            data-bs-toggle="modal" data-bs-target="#doiMatKhauModal">
+                        <i class="fa fa-key me-1"></i> Đổi mật khẩu
+                    </button>
+
+                    <button type="button" class="btn btn-danger"
+                            onclick="khoaMoTaiKhoan(@Model.TaiKhoanID, true)">
+                        <i class="fa fa-lock me-1"></i> Khóa tài khoản
+                    </button>
+                }
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+

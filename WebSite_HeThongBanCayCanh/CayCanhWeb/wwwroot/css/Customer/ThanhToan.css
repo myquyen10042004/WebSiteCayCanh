@@ -1,0 +1,229 @@
+/* ===================== GENERAL ===================== */
+body {
+    background-color: #0f2215;
+    font-family: 'Merriweather', serif;
+}
+
+.container-payment {
+    width: 80%;
+    margin: 0 auto;
+    padding: 40px 0;
+}
+
+/* ===================== TITLE ===================== */
+.title {
+    text-align: center;
+    color: white;
+    font-size: 40px;
+    margin: 40px 0 30px;
+    font-weight: 700;
+}
+
+/* ===================== BOX LAYOUT ===================== */
+.box {
+    background: #5f8f8f;
+    border-radius: 18px;
+    padding: 25px;
+    color: white;
+    margin-bottom: 40px;
+}
+
+/* ===================== BUTTON ===================== */
+.btn-custom {
+    background: #0b5331;
+    padding: 12px 30px;
+    border-radius: 30px;
+    color: white;
+    font-size: 18px;
+    font-weight: bold;
+    border: none;
+    display: inline-block;
+}
+
+.btn-custom:hover {
+    background: #083d24;
+    cursor: pointer;
+}
+
+/* ===================== CUSTOMER INFO ===================== */
+.customer-info p {
+    font-size: 25px;
+    margin: 7px 0;
+}
+
+.right-btn {
+    text-align: right;
+    margin-top: 20px;
+}
+
+/* ===================== ORDER LIST ===================== */
+.order-box {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+
+.product-img {
+    width: 170px;
+    height: auto;
+    border-radius: 15px;
+}
+
+.order-right p {
+    font-size: 25px;
+    margin-bottom: 8px;
+}
+
+/* ===================== PAYMENT METHOD BUTTON ===================== */
+.payment-method-box {
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 25px;
+    margin-bottom: 35px;
+}
+
+/* ===================== TOTAL ===================== */
+.btn-custom {
+    background: #0b5331;
+    padding: 12px 30px;
+    border-radius: 30px;
+    color: white;
+    font-size: 18px;
+    font-weight: bold;
+    border: none;
+
+    display: inline-flex;      
+    align-items: center;
+    justify-content: center;
+}
+
+.total-box {
+    background: #5f8f8f;
+    border-radius: 18px;
+    padding: 25px;
+    color: white;
+    width: 100%;       
+}
+.box,
+.total-box {
+    box-sizing: border-box;
+}
+
+
+.total-flex {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.total-text {
+    font-size: 30px;
+    font-weight: 700;
+}
+
+
+/* POPUP OVERLAY */
+.popup-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.6);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+}
+
+/* KHUNG POPUP */
+.popup-box {
+    background: white;
+    width: 450px;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+    animation: popupShow 0.3s ease;
+}
+
+.popup-box h2 {
+    margin-bottom: 20px;
+    text-align: center;
+    font-weight: 700;
+}
+
+.popup-input {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+
+.popup-btn-group {
+    text-align: right;
+    margin-top: 10px;
+}
+
+.btn-cancel, .btn-save {
+    padding: 8px 18px;
+    border-radius: 8px;
+    border: none;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.btn-cancel {
+    background: #888;
+    margin-right: 10px;
+}
+
+.btn-save {
+    background: #0b5331;
+}
+
+@keyframes popupShow {
+    from { transform: scale(0.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+
+/* POPUP OVERLAY CHỌN THANH TOÁN */
+.popup-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.6);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+}
+
+.payment-option {
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 10px;
+    background: #e7f4e4;
+    font-size: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 2px solid transparent;
+    transition: 0.2s ease;
+}
+
+.payment-option:hover {
+    border-color: #0b5331;
+    background: #d7f2d5;
+}
+
+.icon {
+    font-size: 24px;
+    color: #0b5331;
+}

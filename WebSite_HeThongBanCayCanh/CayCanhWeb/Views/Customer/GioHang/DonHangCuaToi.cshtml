@@ -1,0 +1,40 @@
+@model IEnumerable<CayCanhWeb.Models.DonHang>
+
+<link rel="stylesheet" href="~/css/Customer/DonHangCuaToi.css" asp-append-version="true" />
+
+<div class="order-list">
+
+    <h2 class="mb-4">Đơn hàng của tôi</h2>
+
+    @if (!Model.Any())
+    {
+        <p class="text-muted">Bạn chưa có đơn hàng nào.</p>
+    }
+    else
+    {
+        foreach (var dh in Model)
+        {
+            <div class="order-item">
+
+                <div class="order-header">
+                    <h5>Đơn hàng #@dh.DonHangID</h5>
+                    <span class="status-badge status-@dh.TrangThai!.Replace(" ", "")">
+                        @dh.TrangThai
+                    </span>
+                </div>
+
+                <p><b>Ngày đặt:</b> @dh.NgayDat?.ToString("dd/MM/yyyy HH:mm")</p>
+                <p><b>Tổng tiền:</b> @String.Format("{0:#,0} đ", dh.TongTien)</p>
+
+                <a asp-area="Customer"
+                   asp-controller="DatHang"
+                   asp-action="ChiTiet"
+                   asp-route-id="@dh.DonHangID"
+                   class="btn btn-primary mt-2">
+                    Xem chi tiết
+                </a>
+
+            </div>
+        }
+    }
+</div>

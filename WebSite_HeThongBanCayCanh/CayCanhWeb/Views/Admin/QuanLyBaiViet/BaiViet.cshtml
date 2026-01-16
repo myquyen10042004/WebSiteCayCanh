@@ -1,0 +1,398 @@
+@model BaiVietTongHop
+@{
+    var cs = Model.CachChamSoc.ToList();
+
+    string cs1 = cs.FirstOrDefault(x => x.TieuDe == "Ánh sáng")?.NoiDung ?? "";
+    string cs2 = cs.FirstOrDefault(x => x.TieuDe == "Tưới nước")?.NoiDung ?? "";
+    string cs3 = cs.FirstOrDefault(x => x.TieuDe == "Đất trồng")?.NoiDung ?? "";
+    string cs4 = cs.FirstOrDefault(x => x.TieuDe == "Nhiệt độ")?.NoiDung ?? "";
+    string cs5 = cs.FirstOrDefault(x => x.TieuDe == "Bón phân")?.NoiDung ?? "";
+}
+
+@{
+    Layout = null;
+}
+<link rel="stylesheet" href="~/css/Admin/BaiViet.css" />
+
+<!-- Nút quay lại -->
+<a href="/QuanLyCayCanh/Index" class="back-button">
+    <i class="fa fa-arrow-left"></i> 
+    Quay lại trang danh sách cây cảnh
+</a>
+
+<h2 class="page-title">QUẢN LÝ BÀI VIẾT CHO: @Model.TenCay</h2>
+
+
+<!-- =============== 1. THÔNG TIN KHOA HỌC =============== -->
+<div class="bv-item">
+    <div class="bv-label">Thông tin khoa học</div>
+    <div class="bv-box">
+        @if (Model.ThongTinKhoaHoc != null)
+        {
+            <p><b>Tên khoa học:</b> @Model.ThongTinKhoaHoc.TenKhoaHoc</p>
+            <p><b>Họ thực vật:</b> @Model.ThongTinKhoaHoc.HoThucVat</p>
+            <p><b>Nguồn gốc:</b> @Model.ThongTinKhoaHoc.NguonGoc</p>
+            <p><b>Tên gọi khác:</b> @Model.ThongTinKhoaHoc.TenGoiKhac</p>
+
+            <a class="btn-edit sua"
+               onclick="openPopup(true, {
+                   ten: '@Model.ThongTinKhoaHoc.TenKhoaHoc',
+                   ho: '@Model.ThongTinKhoaHoc.HoThucVat',
+                   nguon: '@Model.ThongTinKhoaHoc.NguonGoc',
+                   khac: '@Model.ThongTinKhoaHoc.TenGoiKhac'
+               })">
+                Sửa
+            </a>
+        }
+        else
+        {
+            <p>Chưa có thông tin khoa học.</p>
+
+            <a class="btn-edit them" onclick="openPopup(false)">
+                Thêm mới
+            </a>
+        }
+    </div>
+</div>
+
+
+<!-- =============== 2. MÔ TẢ CHI TIẾT =============== -->
+<div class="bv-item">
+    <div class="bv-label">Mô tả chi tiết</div>
+    <div class="bv-box">
+
+        @if (Model.MoTaChiTiet.Any())
+        {
+            var item = Model.MoTaChiTiet.First();
+
+            <p><b>@item.TieuDe</b>: @item.NoiDung</p>
+
+           <a class="btn-edit sua"
+                onclick='openMoTaPopup(true, @Html.Raw(System.Text.Json.JsonSerializer.Serialize(new {
+                    id = item.CayCanhID,
+                    tieuDe = item.TieuDe,
+                    noiDung = item.NoiDung
+                })))'>
+                Sửa
+            </a>
+
+        }
+        else
+        {
+            <p>Chưa có mô tả chi tiết.</p>
+
+            <a class="btn-edit them" onclick="openMoTaPopup(false)">
+                Thêm mới
+            </a>
+        }
+    </div>
+</div>
+
+
+<!-- =============== 3. ĐẶC ĐIỂM NỔI BẬT =============== -->
+<div class="bv-item">
+    <div class="bv-label">Đặc điểm nổi bật</div>
+    <div class="bv-box">
+        @if (Model.DacDiemNoiBat.Any())
+        {
+            foreach (var item in Model.DacDiemNoiBat)
+            {
+                <p>@item.NoiDung</p>
+            }
+
+            <a class="btn-edit sua" onclick="openDacDiemPopup(true)">
+                Sửa
+            </a>
+        }
+        else
+        {
+            <p>Chưa có đặc điểm nổi bật.</p>
+            <a class="btn-edit them" onclick="openDacDiemPopup(false)">
+                Thêm mới
+            </a>
+        }
+    </div>
+</div>
+
+
+<!-- =============== 4. CÁCH CHĂM SÓC =============== -->
+
+<div class="bv-item">
+    <div class="bv-label">Cách chăm sóc</div>
+    <div class="bv-box">
+
+
+        @if (Model.CachChamSoc!.Any())
+        {
+            foreach (var item in Model.CachChamSoc)
+            {
+                <p><b>@item.TieuDe</b>: @item.NoiDung</p>
+            }
+
+            <a class="btn-edit sua"
+               onclick="openChamSocPopup(true, {
+                   noiDung1: '@cs1',
+                   noiDung2: '@cs2',
+                   noiDung3: '@cs3',
+                   noiDung4: '@cs4',
+                   noiDung5: '@cs5'
+               })">
+                Sửa
+            </a>
+        }
+        else
+        {
+            <p>Chưa có thông tin chăm sóc.</p>
+
+            <a class="btn-edit them"
+               onclick="openChamSocPopup(false, {
+                   noiDung1: '',
+                   noiDung2: '',
+                   noiDung3: '',
+                   noiDung4: '',
+                   noiDung5: ''
+               })">
+                Thêm mới
+            </a>
+        }
+
+    </div>
+</div>
+
+
+<!-- Popup Thông tin khoa học -->
+<div id="popupThongTin" class="modal-overlay">
+    <div class="modal-box">
+
+        <span class="close-btn" onclick="closePopup()">✖</span>
+
+        <h2 class="modal-title" id="modalTitle">THÔNG TIN KHOA HỌC</h2>
+
+        <form id="formThongTin" method="post">
+
+            <input type="hidden" name="CayCanhID" value="@Model.CayCanhID" />
+
+            <label>Tên khoa học</label>
+            <input type="text" id="TenKhoaHoc" name="TenKhoaHoc" class="input-field" />
+
+            <label>Họ thực vật</label>
+            <input type="text" id="HoThucVat" name="HoThucVat" class="input-field" />
+
+            <label>Nguồn gốc</label>
+            <input type="text" id="NguonGoc" name="NguonGoc" class="input-field" />
+
+            <label>Tên gọi khác</label>
+            <input type="text" id="TenGoiKhac" name="TenGoiKhac" class="input-field" />
+
+            <button id="btnSubmit" type="submit" class="modal-btn">Cập nhật</button>
+        </form>
+    </div>
+</div>
+
+<!-- POPUP MÔ TẢ CHI TIẾT -->
+<div id="popupMoTa" class="modal-overlay">
+    <div class="modal-box">
+
+        <span class="close-btn" onclick="closeMoTa()">✖</span>
+
+        <h2 class="modal-title" id="modalTitleMoTa">MÔ TẢ CHI TIẾT</h2>
+
+        <form id="formMoTa" method="post">
+
+            <input type="hidden" name="CayCanhID" value="@Model.CayCanhID" />
+            <input type="hidden" id="MoTaChiTietID" name="MoTaChiTietID" />
+
+            <label>Tiêu đề</label>
+            <input type="text" id="MoTa_TieuDe" name="TieuDe" class="input-field" />
+
+            <label>Nội dung</label>
+            <textarea id="MoTa_NoiDung" name="NoiDung" class="input-field"
+                      style="height:400px;"></textarea>
+
+            <button id="btnMoTaSubmit" type="submit" class="modal-btn">Lưu</button>
+        </form>
+    </div>
+</div>
+
+<!-- POPUP ĐẶC ĐIỂM NỔI BẬT -->
+<div id="popupDacDiem" class="modal-overlay">
+    <div class="modal-box">
+        <span class="close-btn" onclick="closeDacDiemPopup()">✖</span>
+
+        <h2 class="modal-title">ĐẶC ĐIỂM NỔI BẬT</h2>
+
+        <form id="formDacDiem" method="post">
+            <input type="hidden" name="cayCanhID" value="@Model.CayCanhID" />
+
+            @for (int i = 0; i < 5; i++)
+            {
+                <label>Đặc điểm @(i + 1)</label>
+                <input type="text" name="NoiDung" class="input-field" 
+                       value="@(Model.DacDiemNoiBat.Count > i ? Model.DacDiemNoiBat[i].NoiDung : "")" />
+            }
+
+            <button id="btnDacDiemSubmit" type="submit" class="modal-btn">Cập nhật</button>
+        </form>
+    </div>
+</div>
+
+<!-- POPUP CÁCH CHĂM SÓC -->
+<div id="popupChamSoc" class="modal-overlay">
+    <div class="modal-box">
+
+        <span class="close-btn" onclick="closeChamSoc()">✖</span>
+
+        <h2 class="modal-title" id="csTitle">CÁCH CHĂM SÓC</h2>
+
+        <form id="formChamSoc" method="post" action="/QuanLyBaiViet/SaveCachChamSoc">
+
+            <input type="hidden" name="CayCanhID" value="@Model.CayCanhID" />
+
+            <label>Ánh sáng</label>
+            <textarea id="csNoiDung1" name="NoiDung1"
+                      class="input-field" style="height:90px;"></textarea>
+
+            <label>Tưới nước</label>
+            <textarea id="csNoiDung2" name="NoiDung2"
+                      class="input-field" style="height:90px;"></textarea>
+
+            <label>Đất trồng</label>
+            <textarea id="csNoiDung3" name="NoiDung3"
+                      class="input-field" style="height:90px;"></textarea>
+
+            <label>Nhiệt độ</label>
+            <textarea id="csNoiDung4" name="NoiDung4"
+                      class="input-field" style="height:90px;"></textarea>
+
+            <label>Bón phân</label>
+            <textarea id="csNoiDung5" name="NoiDung5"
+                      class="input-field" style="height:90px;"></textarea>
+
+            <button id="csBtn" type="submit" class="modal-btn">Cập nhật</button>
+        </form>
+    </div>
+</div>
+
+
+
+
+
+
+<script>
+function openPopup(editMode, data) {
+    const popup = document.getElementById("popupThongTin");
+    const form = document.getElementById("formThongTin");
+
+    popup.style.display = "flex";
+
+    if (editMode) {
+        form.action = "/QuanLyBaiViet/EditThongTinKhoaHoc";
+        document.getElementById("modalTitle").innerText = "Cập nhật thông tin khoa học";
+        document.getElementById("btnSubmit").innerText = "Cập nhật";
+
+        document.getElementById("TenKhoaHoc").value = data.ten;
+        document.getElementById("HoThucVat").value = data.ho;
+        document.getElementById("NguonGoc").value = data.nguon;
+        document.getElementById("TenGoiKhac").value = data.khac;
+
+    } else {
+        form.action = "/QuanLyBaiViet/CreateThongTinKhoaHoc";
+        document.getElementById("modalTitle").innerText = "Thêm mới thông tin khoa học";
+        document.getElementById("btnSubmit").innerText = "Lưu";
+
+        document.getElementById("TenKhoaHoc").value = "";
+        document.getElementById("HoThucVat").value = "";
+        document.getElementById("NguonGoc").value = "";
+        document.getElementById("TenGoiKhac").value = "";
+    }
+}
+
+function closePopup() {
+    document.getElementById("popupThongTin").style.display = "none";
+}
+
+@* Mô tả chi tiết *@
+function openMoTaPopup(editMode, data) {
+    const popup = document.getElementById("popupMoTa");
+    const form = document.getElementById("formMoTa");
+
+    popup.style.display = "flex";
+
+    if (editMode) {
+        form.action = "/QuanLyBaiViet/EditMoTaChiTiet";
+        document.getElementById("modalTitleMoTa").innerText = "Cập nhật mô tả chi tiết";
+        document.getElementById("btnMoTaSubmit").innerText = "Cập nhật";
+
+        document.getElementById("MoTaChiTietID").value = data.id;
+        document.getElementById("MoTa_TieuDe").value = data.tieuDe;
+        document.getElementById("MoTa_NoiDung").value = data.noiDung;
+
+    } else {
+        form.action = "/QuanLyBaiViet/CreateMoTaChiTiet";
+        document.getElementById("modalTitleMoTa").innerText = "Thêm mô tả chi tiết";
+        document.getElementById("btnMoTaSubmit").innerText = "Lưu";
+
+        document.getElementById("MoTaChiTietID").value = "";
+        document.getElementById("MoTa_TieuDe").value = "";
+        document.getElementById("MoTa_NoiDung").value = "";
+    }
+}
+function closeMoTa() {
+    document.getElementById("popupMoTa").style.display = "none";
+}
+
+@* Đặc điểm nổi bật *@
+function openDacDiemPopup(editMode) {
+
+    const form = document.getElementById("formDacDiem");
+
+    if (editMode) {
+        form.action = "/QuanLyBaiViet/EditDacDiem";
+        document.getElementById("btnDacDiemSubmit").innerText = "Cập nhật";
+    } else {
+        form.action = "/QuanLyBaiViet/CreateDacDiem";
+        document.getElementById("btnDacDiemSubmit").innerText = "Lưu";
+    }
+
+    document.getElementById("popupDacDiem").style.display = "flex";
+}
+
+function closeDacDiemPopup() {
+    document.getElementById("popupDacDiem").style.display = "none";
+}
+
+@* Cách chăm sóc *@
+function openChamSocPopup(isEdit, data) {
+    const popup = document.getElementById("popupChamSoc");
+    popup.style.display = "flex";
+
+    const form = document.getElementById("formChamSoc");
+
+    if (isEdit) {
+        document.getElementById("csTitle").innerText = "Cập nhật cách chăm sóc";
+        document.getElementById("csBtn").innerText = "Cập nhật";
+
+        document.getElementById("csNoiDung1").value = data.noiDung1;
+        document.getElementById("csNoiDung2").value = data.noiDung2;
+        document.getElementById("csNoiDung3").value = data.noiDung3;
+        document.getElementById("csNoiDung4").value = data.noiDung4;
+        document.getElementById("csNoiDung5").value = data.noiDung5;
+    }
+    else {
+        document.getElementById("csTitle").innerText = "Thêm cách chăm sóc";
+        document.getElementById("csBtn").innerText = "Lưu";
+
+        document.getElementById("csNoiDung1").value = "";
+        document.getElementById("csNoiDung2").value = "";
+        document.getElementById("csNoiDung3").value = "";
+        document.getElementById("csNoiDung4").value = "";
+        document.getElementById("csNoiDung5").value = "";
+    }
+}
+
+function closeChamSoc() {
+    document.getElementById("popupChamSoc").style.display = "none";
+}
+
+</script>
+

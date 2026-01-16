@@ -1,0 +1,118 @@
+@model CayCanhWeb.Models.DonHang
+
+<div class="p-3">
+
+    <!-- ===== THÔNG TIN CHUNG ===== -->
+    <h5 class="mb-3">Thông tin đơn hàng</h5>
+
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <p><strong>Mã đơn:</strong> @Model.DonHangID</p>
+            <p><strong>Ngày đặt:</strong> @Model.NgayDat?.ToString("dd/MM/yyyy HH:mm")</p>
+            <p><strong>Trạng thái:</strong> @Model.TrangThai</p>
+        </div>
+
+        <div class="col-md-4">
+            <p><strong>Khách hàng:</strong> @Model.TenNguoiNhan</p>
+            <p><strong>SĐT:</strong> @Model.SDTNguoiNhan</p>
+            <p><strong>Phương thức:</strong> @Model.PhuongThucThanhToan</p>
+        </div>
+
+        <div class="col-md-4">
+            <p><strong>Địa chỉ giao:</strong></p>
+            <p>@Model.DiaChiGiaoHang</p>
+        </div>
+    </div>
+
+    <!-- ===== CHI TIẾT SẢN PHẨM ===== -->
+    <h5 class="mb-3">Chi tiết sản phẩm</h5>
+
+    <table class="table table-bordered table-striped">
+        <thead class="table-success">
+            <tr>
+                <th>Ảnh</th>
+                <th>Tên cây</th>
+                <th>Giá</th>
+                <th>Số lượng</th>
+                <th>Thành tiền</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var ct in Model.CT_DonHangs!)
+            {
+                <tr>
+                    <td>
+                        <img src="~/images/@ct.CayCanh!.HinhAnh"
+                             width="60" class="rounded" />
+                    </td>
+                    <td>@ct.CayCanh.TenCay</td>
+                    <td>@String.Format("{0:#,0} đ", ct.DonGia)</td>
+                    <td>@ct.SoLuong</td>
+                    <td>@String.Format("{0:#,0} đ", ct.ThanhTien)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <!-- ===== TỔNG TIỀN ===== -->
+    <div class="mt-4 text-end">
+        <h5 class="fw-bold text-success">
+            Tổng tiền: @String.Format("{0:#,0} đ", Model.TongTien)
+        </h5>
+    </div>
+
+    <!-- ===== NÚT XỬ LÝ ĐƠN ===== -->
+    <div class="mt-4 text-end">
+
+        @* XÁC NHẬN ĐƠN *@
+        @if (Model.TrangThai == "Chờ xác nhận")
+        {
+            <button class="btn btn-warning me-2 action-btn"
+                    data-id="@Model.DonHangID"
+                    data-action="xac-nhan">
+                Xác nhận đơn
+            </button>
+
+            <button class="btn btn-danger action-btn"
+                    data-id="@Model.DonHangID"
+                    data-action="huy">
+                Hủy đơn
+            </button>
+        }
+
+        @* GIAO HÀNG *@
+        @if (Model.TrangThai == "Đã xác nhận")
+        {
+            <button class="btn btn-primary me-2 action-btn"
+                    data-id="@Model.DonHangID"
+                    data-action="giao-hang">
+                 Giao hàng
+            </button>
+
+            <button class="btn btn-danger action-btn"
+                    data-id="@Model.DonHangID"
+                    data-action="huy">
+                 Hủy đơn
+            </button>
+        }
+
+        @* HOÀN THÀNH *@
+        @if (Model.TrangThai == "Đang giao hàng")
+        {
+            <button class="btn btn-success me-2 action-btn"
+                    data-id="@Model.DonHangID"
+                    data-action="hoan-thanh">
+                 Hoàn thành
+            </button>
+
+            <button class="btn btn-danger action-btn"
+                    data-id="@Model.DonHangID"
+                    data-action="huy">
+                Hủy đơn
+            </button>
+        }
+    </div>
+
+
+
+</div>

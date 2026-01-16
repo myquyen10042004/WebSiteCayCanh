@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Trang quản lý</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/Admin/AdminLayout.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+
+    <!-- Thanh trên -->
+    @{
+        var tenDangNhap = Context.Session.GetString("TenDangNhap");
+    }
+
+    <nav class="d-flex justify-content-end align-items-center bg-white p-3 shadow-sm">
+
+        @if (string.IsNullOrEmpty(tenDangNhap))
+        {
+            <a asp-controller="DangNhap" asp-action="DangNhap"
+               class="text-dark fw-semibold text-decoration-none me-3">
+                <i class="fa-regular fa-user"></i> Đăng nhập
+            </a>
+        }
+        else
+        {
+            <span class="me-3 text-success fw-semibold">
+                <i class="fa-solid fa-user"></i> @tenDangNhap
+            </span>
+
+            <a asp-controller="DangNhap" asp-action="DangXuat"
+               class="text-danger fw-semibold text-decoration-none">
+                <i class="fa-solid fa-right-from-bracket"></i> Đăng xuất
+            </a>
+        }
+
+    </nav>
+
+    @{
+        var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    }
+
+    <!-- ================== KHỐI CHÍNH: SIDEBAR + NỘI DUNG ================== -->
+    <div class="d-flex" style="min-height: 100vh;">
+
+        <!-- SIDEBAR TRÁI -->
+        <aside class="text-white p-4" style="width: 280px; background-color: #0B5345;">
+            <h4 class="fw-bold text-center mb-4">QUẢN LÝ</h4>
+
+            <div class="d-grid gap-3">
+
+                <a asp-controller="QuanLyCayCanh" asp-action="Index"
+                   class="btn fw-semibold rounded-pill py-2 @(currentController == "QuanLyCayCanh" ? "btn-warning text-dark active-menu" : "btn-light text-success")">
+                    <i class="fa-solid fa-leaf me-2"></i> Quản lý cây cảnh
+                </a>
+
+                <a asp-controller="QuanLyKhachHang" asp-action="Index"
+                   class="btn fw-semibold rounded-pill py-2 @(currentController == "QuanLyKhachHang" ? "btn-warning text-dark active-menu" : "btn-light text-success")">
+                    <i class="fa-solid fa-user-group me-2"></i> Quản lý khách hàng
+                </a>
+
+                <a asp-controller="QuanLyDonHang" asp-action="Index"
+                   class="btn fw-semibold rounded-pill py-2 @(currentController == "QuanLyDonHang" ? "btn-warning text-dark active-menu" : "btn-light text-success")">
+                    <i class="fa-solid fa-box me-2"></i> Quản lý đơn hàng
+                </a>
+
+                <a asp-controller="QuanLyTonKho" asp-action="Index"
+                   class="btn fw-semibold rounded-pill py-2 @(currentController == "QuanLyTonKho" ? "btn-warning text-dark active-menu" : "btn-light text-success")">
+                    <i class="fa-solid fa-warehouse me-2"></i> Tồn kho
+                </a>
+
+            </div>
+        </aside>
+
+        <!-- NỘI DUNG PHẢI -->
+        <main class="flex-grow-1 p-5" style="background-color: #FFF8E1;">
+            @RenderBody()
+        </main>
+
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @RenderSection("Scripts", required: false)
+
+</body>
+</html>

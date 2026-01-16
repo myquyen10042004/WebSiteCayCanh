@@ -1,0 +1,248 @@
+@{
+    Layout = null;
+}
+
+<link rel="stylesheet" href="~/css/Customer/DangNhap.css" asp-append-version="true" />
+
+<!-- Thêm jQuery để popup hoạt động -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<div class="login-wrapper">
+    <div class="login-box">
+        <h2 class="login-title">Đăng nhập</h2>
+
+        @if (ViewBag.Loi != null)
+        {
+            <p style="color: red; text-align:center; margin-bottom:10px;">@ViewBag.Loi</p>
+        }
+
+        <form method="post" asp-controller="DangNhap" asp-action="DangNhap">
+
+            <div class="input-group">
+                <input type="text" name="tenDangNhap" placeholder="Nhập tên đăng nhập hoặc email" class="login-input" required />
+            </div>
+
+            <div class="input-group">
+                <input type="password" name="matKhau" placeholder="Mật khẩu" class="login-input" required />
+            </div>
+
+            <div class="login-links">
+                <a href="javascript:void(0)" onclick="openSignup()" class="link">Đăng ký</a>
+                <a href="javascript:void(0)" onclick="openForget()" class="link">Quên mật khẩu</a>
+            </div>
+
+            <button type="submit" class="btn-login">Đăng nhập</button>
+
+        </form>
+    </div>
+</div>
+
+<!-- ================= POPUP ĐĂNG KÝ ================= -->
+<div id="popupSignup" class="popup-bg" style="display:none;">
+    <div class="popup-box signup-box">
+
+        <h3 class="popup-title">Đăng ký tài khoản</h3>
+
+        <form id="formSignup">
+
+            <label>Họ tên</label>
+            <input name="HoTen" class="popup-input" />
+            <p class="error-text" id="errHoTen"></p>
+
+            <label>Giới tính</label>
+            <select name="GioiTinh" class="popup-input">
+                <option value="Nam">Nam</option>
+                <option value="Nữ">Nữ</option>
+            </select>
+
+            <label>Ngày sinh</label>
+            <input type="date" name="NgaySinh" class="popup-input" />
+            <p class="error-text" id="errNgaySinh"></p>
+
+            <label>Địa chỉ</label>
+            <input name="DiaChi" class="popup-input" />
+            <p class="error-text" id="errDiaChi"></p>
+
+            <label>Email</label>
+            <input name="Email" class="popup-input" />
+            <p class="error-text" id="errEmail"></p>
+
+            <label>Số điện thoại</label>
+            <input name="DienThoai" class="popup-input" />
+            <p class="error-text" id="errDienThoai"></p>
+
+            <label>Tên đăng nhập</label>
+            <input name="TenDangNhap" class="popup-input" />
+            <p class="error-text" id="errUser"></p>
+
+            <label>Mật khẩu</label>
+            <input type="password" name="MatKhau" class="popup-input" />
+            <p class="error-text" id="errPass"></p>
+
+            <div class="popup-actions">
+                <button type="button" class="btn-cancel" onclick="closeSignup()">Hủy</button>
+                <button type="submit" class="btn-save">Đăng ký</button>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+<!-- ========== POPUP QUÊN MẬT KHẨU ========== -->
+<div id="popupForget" class="popup-bg" style="display:none;">
+    <div class="popup-box signup-box">
+
+        <h3 class="popup-title">Quên mật khẩu</h3>
+
+        <form id="formForget">
+
+            <label>Email đăng ký</label>
+            <input name="Email" class="popup-input" />
+            <p class="error-text" id="errForgetEmail"></p>
+
+            <div class="popup-actions">
+                <button type="button" class="btn-cancel" onclick="closeForget()">Hủy</button>
+                <button type="submit" class="btn-save">Gửi mã</button>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+<!-- ========== POPUP ĐỔI MẬT KHẨU ========== -->
+<div id="popupReset" class="popup-bg" style="display:none;">
+    <div class="popup-box signup-box">
+
+        <h3 class="popup-title">Đặt lại mật khẩu</h3>
+
+        <form id="formReset">
+
+            <input type="hidden" name="Email" id="resetEmail" />
+
+            <label>Mã xác nhận (OTP)</label>
+            <input name="Otp" class="popup-input" />
+            <p class="error-text" id="errOtp"></p>
+
+            <label>Mật khẩu mới</label>
+            <input type="password" name="MatKhauMoi" class="popup-input" />
+            <p class="error-text" id="errNewPass"></p>
+
+            <div class="popup-actions">
+                <button type="button" class="btn-cancel" onclick="closeReset()">Hủy</button>
+                <button type="submit" class="btn-save">Xác nhận</button>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+<script>
+function openSignup() {
+    $("#popupSignup")
+        .css("display", "flex")
+        .hide()
+        .fadeIn(200);
+}
+
+function closeSignup() {
+    $("#popupSignup").fadeOut(200);
+}
+
+// AJAX gửi dữ liệu đăng ký
+$("#formSignup").on("submit", function (e) {
+    e.preventDefault();
+    $(".error-text").text("");
+
+    $.post("/DangNhap/DangKy", $(this).serialize(), function (res) {
+
+        if (!res.success) {
+            if (res.field) {
+                $("#err" + res.field).text(res.message);
+            } else {
+                alert(res.message);
+            }
+            return;
+        }
+
+        alert("Đăng ký thành công!");
+        closeSignup();
+
+    }).fail(function () {
+        alert("Lỗi kết nối server!");
+    });
+});
+
+/* === QUÊN MẬT KHẨU === */
+
+function openForget() {
+    $("#popupForget")
+        .css("display", "flex")
+        .hide()
+        .fadeIn(200);
+}
+
+function closeForget() {
+    $("#popupForget").fadeOut(200);
+}
+
+$("#formForget").on("submit", function (e) {
+    e.preventDefault();
+    $("#errForgetEmail").text("");
+
+    $.post("/DangNhap/GuiMaQuenMatKhau", $(this).serialize(), function (res) {
+
+        if (!res.success) {
+            $("#errForgetEmail").text(res.message);
+            return;
+        }
+
+        alert("Mã xác nhận đã được gửi đến email!");
+        closeForget();
+
+        // mở popup nhập mã OTP + mật khẩu mới
+        openResetPopup(res.email);
+
+    }).fail(function () {
+        alert("Lỗi kết nối server!");
+    });
+});
+
+function openResetPopup(email) {
+    $("#resetEmail").val(email);
+    $("#popupReset")
+        .css("display", "flex")
+        .hide()
+        .fadeIn(200);
+}
+
+function closeReset() {
+    $("#popupReset").fadeOut(200);
+}
+
+/* Gửi OTP + đổi mật khẩu */
+$("#formReset").on("submit", function (e) {
+    e.preventDefault();
+
+    $.post("/DangNhap/XacNhanOTP", $(this).serialize(), function (res) {
+
+        if (!res.success) {
+            if (res.field) {
+                $("#err" + res.field).text(res.message);
+            } else {
+                alert(res.message);
+            }
+            return;
+        }
+
+        alert("Đổi mật khẩu thành công!");
+        closeReset();
+
+    }).fail(function () {
+        alert("Lỗi kết nối server!");
+    });
+});
+
+</script>

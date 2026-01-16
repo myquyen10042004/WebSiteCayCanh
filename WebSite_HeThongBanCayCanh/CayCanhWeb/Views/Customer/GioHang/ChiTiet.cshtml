@@ -1,0 +1,339 @@
+@model CayCanhWeb.Models.DonHang
+
+<link rel="stylesheet" href="~/css/Customer/DonHangCuaToi.css" asp-append-version="true" />
+
+<div class="order-detail">
+
+    <!-- TIÊU ĐỀ -->
+    <div class="top-title">
+        <h2>Đơn hàng #@Model.DonHangID</h2>
+        <span class="status-badge status-@Model.TrangThai!.Replace(" ", "")">
+            @Model.TrangThai
+        </span>
+    </div>
+
+    <!-- THÔNG TIN CHUNG -->
+    <div class="section">
+        <h4>Thông tin đơn hàng</h4>
+
+        <p><b>Ngày đặt:</b> @Model.NgayDat?.ToString("dd/MM/yyyy HH:mm")</p>
+
+        @if (Model.NgayGiaoHang != null)
+        {
+            <p><b>Ngày giao:</b> @Model.NgayGiaoHang?.ToString("dd/MM/yyyy HH:mm")</p>
+        }
+
+        @if (Model.NgayHoanThanh != null)
+        {
+            <p><b>Hoàn thành:</b> @Model.NgayHoanThanh?.ToString("dd/MM/yyyy HH:mm")</p>
+        }
+
+        @if (Model.NgayHuy != null)
+        {
+            <p><b>Ngày hủy:</b> @Model.NgayHuy?.ToString("dd/MM/yyyy HH:mm")</p>
+        }
+    </div>
+
+    <!-- THÔNG TIN GIAO HÀNG -->
+    <div class="section">
+        <h4>Thông tin giao hàng</h4>
+        <p><b>Người nhận:</b> @Model.TenNguoiNhan</p>
+        <p><b>Số điện thoại:</b> @Model.SDTNguoiNhan</p>
+        <p><b>Địa chỉ:</b> @Model.DiaChiGiaoHang</p>
+        <p><b>Thanh toán:</b> @Model.PhuongThucThanhToan</p>
+    </div>
+
+  <!-- DANH SÁCH SẢN PHẨM -->
+<div class="section">
+    <h4>Sản phẩm trong đơn</h4>
+
+    @foreach (var ct in Model.CT_DonHangs!)
+    {
+        <div class="product-item">
+
+            <img src="~/images/@ct.CayCanh!.HinhAnh" class="product-thumb" />
+
+            <div class="product-info">
+                <p class="name">@ct.CayCanh.TenCay</p>
+                <p class="qty">Số lượng: @ct.SoLuong</p>
+                <p class="price">@String.Format("{0:#,0} đ", ct.DonGia)</p>
+            </div>
+
+            <!-- CỘT PHẢI -->
+            <div class="product-right">
+
+                <div class="product-total">
+                    @String.Format("{0:#,0} đ", ct.ThanhTien)
+                </div>
+
+               @if (Model.TrangThai == "Đã nhận hàng")
+                {
+                    var taiKhoanID = Context.Session.GetInt32("TaiKhoanID");
+
+                    var binhLuan = ct.CayCanh?.BinhLuans?
+                        .FirstOrDefault(b =>
+                            b.TaiKhoanID == taiKhoanID &&
+                            b.DonHangID == Model.DonHangID   
+                        );
+
+                    <div class="product-action">
+                        @if (binhLuan == null)
+                        {
+                            <button class="btn btn-warning btn-sm"
+                                    onclick="openDanhGiaModal(
+                                        @ct.CayCanhID,
+                                        @Model.DonHangID,
+                                        '@Html.Raw(ct.CayCanh!.TenCay!.Replace("'", "\\'"))'
+                                    )">
+                                Đánh giá
+                            </button>
+                        }
+                        else
+                        {
+                            <span class="badge bg-success">Đã đánh giá</span>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+
+    <!-- TỔNG TIỀN -->
+    <div class="section total-box">
+        <div class="total-row">
+            <span>Tổng tiền:</span>
+            <span class="total">@String.Format("{0:#,0} đ", Model.TongTien)</span>
+        </div>
+    </div>
+
+    <!-- GHI CHÚ -->
+    @if (!string.IsNullOrEmpty(Model.GhiChu))
+    {
+        <div class="section">
+            <h4>Ghi chú</h4>
+            <p>@Model.GhiChu</p>
+        </div>
+    }
+
+
+    <!-- BUTTON -->
+    <div class="bottom-actions">
+
+        @if (Model.TrangThai == "Chờ xác nhận" || Model.TrangThai == "Đã xác nhận")
+        {
+            <a href="https://zalo.me/0944368230" target="_blank" class="btn btn-zalo">
+                Liên hệ shop
+            </a>
+
+            <button onclick="openCancelModal()" class="btn btn-cancel">Hủy đơn</button>
+        }
+
+        else if (Model.TrangThai == "Đang giao hàng")
+        {
+            <a href="https://zalo.me/0944368230" target="_blank" class="btn btn-zalo">
+                Chat với shop
+            </a>
+
+            <button onclick="daNhanHang(@Model.DonHangID)" class="btn btn-success">
+                Tôi đã nhận hàng
+            </button>
+        }
+
+        else if (Model.TrangThai == "Đã nhận hàng")
+        {
+
+            <a asp-controller="GioHang"
+            asp-action="MuaLai"
+            asp-route-id="@Model.DonHangID"
+            class="btn btn-rebuy">
+                Mua lại đơn này
+            </a>
+        }
+
+        else if (Model.TrangThai == "Đã hủy")
+        {
+            <p class="text-danger mt-3">
+                Đơn hàng đã được hủy. Nếu có thắc mắc vui lòng liên hệ shop.
+            </p>
+            <a href="https://zalo.me/0944368230" target="_blank" class="btn btn-zalo">
+                Chat với shop
+            </a>
+        }
+
+    </div>
+</div>
+<!-- MODAL HỦY ĐƠN -->
+<div id="cancelModal" class="cancel-modal">
+    <div class="modal-box">
+        <h4>Lý do hủy đơn</h4>
+
+        <select id="reasonCancel" class="form-select mt-2">
+            <option value="Đổi ý không mua nữa">Đổi ý không mua nữa</option>
+            <option value="Thời gian giao hàng quá lâu">Thời gian giao hàng quá lâu</option>
+            <option value="Muốn thay đổi sản phẩm">Muốn thay đổi sản phẩm</option>
+            <option value="Khác">Khác...</option>
+        </select>
+
+        <textarea id="reasonOther" class="form-control mt-2" placeholder="Nhập lý do khác..."
+                  style="display:none"></textarea>
+
+        <div class="mt-3 d-flex justify-content-end gap-2">
+            <button onclick="closeCancelModal()" class="btn btn-secondary">Đóng</button>
+            <button onclick="submitCancel(@Model.DonHangID)" class="btn btn-danger">Xác nhận</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL ĐÁNH GIÁ -->
+<div id="danhGiaModal" class="cancel-modal" style="display:none">
+    <div class="modal-box">
+        <h4 id="tenCayDanhGia">Đánh giá sản phẩm</h4>
+
+        <input type="hidden" id="cayCanhIDDanhGia" />
+        <input type="hidden" id="donHangIDDanhGia" />
+
+        <label>Đánh giá sao</label>
+        <select id="soSaoDanhGia" class="form-select mt-2">
+            <option value="5">⭐⭐⭐⭐⭐</option>
+            <option value="4">⭐⭐⭐⭐</option>
+            <option value="3">⭐⭐⭐</option>
+            <option value="2">⭐⭐</option>
+            <option value="1">⭐</option>
+        </select>
+
+        <label class="mt-2">Nội dung đánh giá</label>
+        <textarea id="noiDungDanhGia"
+                  class="form-control mt-2"
+                  rows="4"
+                  placeholder="Nhận xét sản phẩm..."></textarea>
+
+        <label class="mt-2">Hình ảnh</label>
+        <input type="file"
+            id="hinhAnhDanhGia"
+            class="form-control"
+            accept="image/*" />
+        <img id="previewAnh" style="max-width:120px; display:none;" />
+        <div class="mt-3 d-flex justify-content-end gap-2">
+            <button onclick="closeDanhGiaModal()" class="btn btn-secondary">Hủy</button>
+            <button onclick="submitDanhGia()" class="btn btn-success">Gửi đánh giá</button>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    function openCancelModal() {
+        document.getElementById('cancelModal').style.display = 'flex';
+    }
+
+    function closeCancelModal() {
+        document.getElementById('cancelModal').style.display = 'none';
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        // ===== HỦY ĐƠN =====
+        let reasonSelect = document.getElementById("reasonCancel");
+        let reasonOther = document.getElementById("reasonOther");
+
+        if (reasonSelect && reasonOther) {
+            reasonSelect.addEventListener("change", function () {
+                if (this.value === "Khác") {
+                    reasonOther.style.display = "block";
+                } else {
+                    reasonOther.style.display = "none";
+                }
+            });
+        }
+
+        // ===== PREVIEW ẢNH ĐÁNH GIÁ =====
+        let fileInput = document.getElementById("hinhAnhDanhGia");
+        let previewImg = document.getElementById("previewAnh");
+
+        if (fileInput && previewImg) {
+            fileInput.addEventListener("change", function (e) {
+                let file = e.target.files[0];
+                if (file) {
+                    previewImg.src = URL.createObjectURL(file);
+                    previewImg.style.display = "block";
+                }
+            });
+        }
+    });
+
+    // ===== GỬI YÊU CẦU HỦY ĐƠN =====
+    function submitCancel(id) {
+        let reason = document.getElementById("reasonCancel").value;
+        let reasonOther = document.getElementById("reasonOther").value;
+
+        if (reason === "Khác" && reasonOther.trim() !== "") {
+            reason = reasonOther;
+        }
+
+        $.post("/DatHang/HuyDon", { id: id, lyDo: reason }, function (res) {
+            if (res.success) {
+                alert("Hủy đơn thành công!");
+                location.reload();
+            } else {
+                alert(res.message);
+            }
+        });
+    }
+
+    function daNhanHang(id) {
+        $.post("/Customer/DatHang/DaNhanHang", { id: id }, function (res) {
+            if (res.success) {
+                alert("Bạn đã xác nhận nhận hàng!");
+                location.reload();
+            } else {
+                alert(res.message);
+            }
+        });
+    }
+
+    // ===== ĐÁNH GIÁ SẢN PHẨM =====
+    function openDanhGiaModal(cayCanhID, donHangID, tenCay) {
+        document.getElementById("cayCanhIDDanhGia").value = cayCanhID;
+        document.getElementById("donHangIDDanhGia").value = donHangID;
+        document.getElementById("tenCayDanhGia").innerText = "Đánh giá: " + tenCay;
+        document.getElementById("noiDungDanhGia").value = "";
+        document.getElementById("soSaoDanhGia").value = 5;
+        document.getElementById("previewAnh").style.display = "none";
+
+        document.getElementById("danhGiaModal").style.display = "flex";
+    }
+
+
+    function closeDanhGiaModal() {
+        document.getElementById("danhGiaModal").style.display = "none";
+    }
+
+    function submitDanhGia() {
+        let formData = new FormData();
+        formData.append("CayCanhID", document.getElementById("cayCanhIDDanhGia").value);
+        formData.append("DonHangID", document.getElementById("donHangIDDanhGia").value);
+        formData.append("SoSao", document.getElementById("soSaoDanhGia").value);
+        formData.append("NoiDung", document.getElementById("noiDungDanhGia").value);
+
+        let fileInput = document.getElementById("hinhAnhDanhGia");
+        if (fileInput && fileInput.files.length > 0) {
+            formData.append("HinhAnh", fileInput.files[0]);
+        }
+
+        fetch("/Customer/BinhLuan/Them", {
+            method: "POST",
+            body: formData
+        })
+        .then(res => res.json())
+        .then(res => {
+            if (res.success) {
+                alert("Đánh giá thành công!");
+                location.reload();
+            } else {
+                alert("Không thể đánh giá");
+            }
+        });
+    }
+</script>

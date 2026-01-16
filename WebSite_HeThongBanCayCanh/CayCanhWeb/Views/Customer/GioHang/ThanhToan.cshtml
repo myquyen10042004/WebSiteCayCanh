@@ -1,0 +1,221 @@
+@model List<CayCanhWeb.Models.GioHangChiTiet>
+@{
+    Layout = null;
+}
+
+<link rel="stylesheet" href="~/css/Customer/ThanhToan.css" asp-append-version="true" />
+
+<!-- HIDDEN FIELD -->
+<input type="hidden" id="hdTongTien" value="@ViewBag.TongTien" />
+<input type="hidden" id="hdIds" value="@string.Join(",", Model.Select(x => x.GHCTID))" />
+
+<div class="container-payment">
+
+    <h1 class="title">Thanh toán</h1>
+
+    <!-- THÔNG TIN KHÁCH HÀNG -->
+    <div class="box">
+        <div class="customer-info">
+            <p><strong>Tên khách hàng:</strong> <span id="khTen">.......................................</span></p>
+            <p><strong>Số điện thoại:</strong> <span id="khSdt">.......................................</span></p>
+            <p><strong>Địa chỉ giao hàng:</strong> <span id="khDiaChi">.......................................</span></p>
+        </div>
+
+        <div class="right-btn">
+            <button class="btn-custom" onclick="openPopup()">Nhập địa chỉ giao hàng</button>
+        </div>
+    </div>
+
+    <!-- DANH SÁCH ĐƠN HÀNG -->
+    <h1 class="title">Đơn hàng của bạn</h1>
+
+    <div id="orderList">
+        @foreach (var item in Model)
+        {
+            <div class="box order-box">
+                <div class="order-left">
+                    <img src="~/images/@item.CayCanh!.HinhAnh" class="product-img" />
+                </div>
+
+                <div class="order-right">
+                    <p><strong>Tên hàng hóa:</strong> @item.CayCanh.TenCay</p>
+                    <p><strong>Số lượng:</strong> @item.SoLuong</p>
+                    <p><strong>Đơn giá:</strong> @String.Format("{0:#,0} đ", item.DonGia)</p>
+                    <p><strong>Thành tiền:</strong> @String.Format("{0:#,0} đ", item.SoLuong * item.DonGia)</p>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- PHƯƠNG THỨC THANH TOÁN -->
+    <p style="font-size:22px; color:white;">
+        <strong>Phương thức thanh toán:</strong>
+        <span id="phuongThuc">Chưa chọn</span>
+    </p>
+
+    <div class="payment-method-box">
+        <button class="btn-custom" onclick="openPaymentPopup()">Chọn phương thức thanh toán</button>
+    </div>
+
+    <!-- TỔNG TIỀN -->
+    <div class="box total-box">
+        <div class="total-flex">
+            <p class="total-text">Tổng cộng: @ViewBag.TongTien.ToString("#,0") đ</p>
+            <button class="btn-custom" onclick="datHang()">Đặt hàng</button>
+        </div>
+    </div>
+
+</div>
+
+<!-- POPUP NHẬP ĐỊA CHỈ -->
+<div id="addressPopup" class="popup-overlay">
+    <div class="popup-box">
+        <h2>Nhập thông tin giao hàng</h2>
+
+        <label>Họ tên:</label>
+        <input type="text" id="tenKH" class="popup-input" />
+
+        <label>Số điện thoại:</label>
+        <input type="text" id="sdtKH" class="popup-input" maxlength="10" placeholder="VD: 0912345678" />
+
+        <label>Số nhà / Đường:</label>
+        <input type="text" id="sonha" class="popup-input" />
+
+        <label>Xã / Phường:</label>
+        <input type="text" id="xa" class="popup-input" />
+
+        <label>Huyện / Quận:</label>
+        <input type="text" id="huyen" class="popup-input" />
+
+        <label>Tỉnh / Thành phố:</label>
+        <input type="text" id="tinh" class="popup-input" />
+
+        <div class="popup-btn-group">
+            <button onclick="closePopup()" class="btn-cancel">Hủy</button>
+            <button onclick="saveAddress()" class="btn-save">Lưu</button>
+        </div>
+    </div>
+</div>
+
+<!-- POPUP PHƯƠNG THỨC THANH TOÁN -->
+<div id="paymentPopup" class="popup-overlay">
+    <div class="popup-box">
+        <h2>Chọn phương thức thanh toán</h2>
+
+        <div class="payment-option" onclick="selectPayment('COD')">
+            Thanh toán khi nhận hàng (COD)
+        </div>
+
+        <div class="payment-option" onclick="selectPayment('Chuyển khoản')">
+            Chuyển khoản ngân hàng
+        </div>
+
+        <div class="popup-btn-group">
+            <button onclick="closePaymentPopup()" class="btn-cancel">Đóng</button>
+        </div>
+    </div>
+</div>
+
+<!-- LOAD JQUERY -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+
+    function openPopup() {
+        $("#addressPopup").css("display", "flex");
+    }
+
+    function closePopup() {
+        $("#addressPopup").hide();
+    }
+
+    function saveAddress() {
+        let ten = $("#tenKH").val();
+        let sdt = $("#sdtKH").val();
+        let sonha = $("#sonha").val();
+        let xa = $("#xa").val();
+        let huyen = $("#huyen").val();
+        let tinh = $("#tinh").val();
+
+        if (!ten || !sdt || !sonha || !xa || !huyen || !tinh) {
+            alert("Vui lòng nhập đầy đủ thông tin!");
+            return;
+        }
+
+        let phoneRegex = /^0\d{9}$/;
+        if (!phoneRegex.test(sdt)) {
+            alert("Số điện thoại phải gồm 10 số và bắt đầu bằng 0!");
+            return;
+        }
+
+        let fullAddress = `${sonha}, ${xa}, ${huyen}, ${tinh}`;
+
+        $("#khTen").text(ten);
+        $("#khSdt").text(sdt);
+        $("#khDiaChi").text(fullAddress);
+
+        closePopup();
+    }
+
+    function openPaymentPopup() {
+        $("#paymentPopup").css("display", "flex");
+    }
+
+    function closePaymentPopup() {
+        $("#paymentPopup").hide();
+    }
+
+    function selectPayment(method) {
+        $("#phuongThuc").text(method);
+        closePaymentPopup();
+    }
+
+
+    function datHang() {
+
+    let ids = $("#hdIds").val();
+    let tongTien = $("#hdTongTien").val();
+
+    let ten = $("#khTen").text().trim();
+    let sdt = $("#khSdt").text().trim();
+    let phuongThuc = $("#phuongThuc").text().trim();
+
+    let soNha = $("#sonha").val();
+    let xa = $("#xa").val();
+    let huyen = $("#huyen").val();
+    let tinh = $("#tinh").val();
+
+    if (phuongThuc === "Chưa chọn") {
+        alert("Vui lòng chọn phương thức thanh toán!");
+        return;
+    }
+
+    if (!ten || !sdt || !soNha || !xa || !huyen || !tinh) {
+        alert("Vui lòng nhập đầy đủ thông tin giao hàng!");
+        return;
+    }
+
+    $.post("/Customer/DatHang/LuuDonHang", {
+        ids: ids,
+        tongTien: tongTien,
+        tenKH: ten,
+        sdtKH: sdt,
+        soNha: soNha,
+        xa: xa,
+        huyen: huyen,
+        tinh: tinh,
+        phuongThuc: phuongThuc
+    }, function (res) {
+
+        if (res.success) {
+            alert("Đơn hàng đã đặt và đang chờ xác nhận!");
+            window.location.href = "/Home/Index";
+        } else {
+            alert(res.message || "Đã có lỗi xảy ra");
+        }
+
+    });
+}
+
+
+</script>

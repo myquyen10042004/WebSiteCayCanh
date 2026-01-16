@@ -1,0 +1,76 @@
+@model CayCanhWeb.Models.TaiKhoan
+@{
+    ViewData["Title"] = "Đổi mật khẩu";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container mt-5" style="max-width: 600px;">
+    <div class="card shadow-lg border-0">
+        <div class="card-header bg-info text-white">
+            <h5 class="mb-0"><i class="fa fa-key me-2"></i> Đổi mật khẩu cho @Model.TenDangNhap</h5>
+        </div>
+
+        <div class="card-body">
+            <form asp-action="DoiMatKhau" asp-controller="QuanLyKhachHang" method="post" novalidate>
+                @Html.AntiForgeryToken()
+                @Html.HiddenFor(m => m.TaiKhoanID)
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Mật khẩu mới</label>
+                    <input type="password" name="MatKhauMoi" id="MatKhauMoi" class="form-control"
+                           placeholder="≥ 8 ký tự, gồm chữ và số" required
+                           pattern="(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d!@@#$%^&*]{8,}" />
+                    <div id="newPassError" class="text-danger small mt-1"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Xác nhận mật khẩu</label>
+                    <input type="password" name="XacNhanMatKhau" id="XacNhanMatKhau" class="form-control" required />
+                    <div id="confirmPassError" class="text-danger small mt-1"></div>
+                </div>
+
+                <div class="text-end mt-3">
+                    <a asp-action="Index" class="btn btn-secondary me-2">
+                        <i class="fa fa-arrow-left"></i> Quay lại
+                    </a>
+                    <button type="submit" class="btn btn-info text-white">
+                        <i class="fa fa-save me-1"></i> Lưu mật khẩu mới
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+     @Html.Raw(@"
+    <script>
+        document.getElementById('MatKhauMoi').addEventListener('input', function () {
+            const passRegex = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d!@#$%^&*]{8,}$/;
+            const newPassError = document.getElementById('newPassError');
+            if (!passRegex.test(this.value)) {
+                newPassError.textContent = 'Mật khẩu phải có ít nhất 8 ký tự, bao gồm chữ và số.';
+            } else {
+                newPassError.textContent = '';
+            }
+        });
+
+        document.querySelector('form').addEventListener('submit', function (e) {
+            const newPass = document.getElementById('MatKhauMoi');
+            const confirmPass = document.getElementById('XacNhanMatKhau');
+            const confirmPassError = document.getElementById('confirmPassError');
+            let valid = true;
+
+            if (newPass.value !== confirmPass.value) {
+                confirmPassError.textContent = 'Mật khẩu xác nhận không khớp.';
+                valid = false;
+            } else {
+                confirmPassError.textContent = '';
+            }
+
+            if (!valid) {
+                e.preventDefault();
+            }
+        });
+    </script>
+    ")
+}

@@ -1,0 +1,97 @@
+/* ==========================
+   TRANG CHI TIẾT SẢN PHẨM
+   ========================== */
+
+.product-detail-page {
+    max-width: 1100px;
+}
+
+/* Tiêu đề sản phẩm */
+.product-detail-page h2 {
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+/* Giá */
+.product-detail-page h3 {
+    font-size: 26px;
+}
+
+/* Ảnh sản phẩm */
+.product-detail-page img.img-fluid {
+    border-radius: 16px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+}
+
+/* Đoạn text mô tả dài */
+.product-detail-page p {
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+/* Đặc điểm nổi bật */
+.product-detail-page ul {
+    padding-left: 18px;
+}
+
+.product-detail-page ul li {
+    margin-bottom: 6px;
+}
+
+/* Box chăm sóc cây */
+.product-detail-page .p-3.border.rounded {
+    background: #133d22;
+    border-color: #cce9d8 !important;
+}
+
+/* Bảng thông tin khoa học */
+.product-detail-page table.table {
+    background: #ffffff;
+}
+
+.product-detail-page table.table th {
+    width: 30%;
+    background: #e9f7ef;
+    font-weight: 600;
+}
+
+/* Nút giỏ hàng */
+.product-detail-page .btn-success {
+    border-radius: 999px;
+    font-weight: 600;
+    padding: 10px 26px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Tồn kho */
+.product-detail-page .text-primary {
+    font-size: 15px;
+}
+
+/* Section title (Mô tả, Chăm sóc, Thông tin khoa học) */
+.product-detail-page h3 {
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .product-detail-page {
+        padding: 0 10px;
+    }
+
+    .product-detail-page img.img-fluid {
+        margin-bottom: 18px;
+        max-height: 320px;
+    }
+
+    .product-detail-page h2 {
+        font-size: 22px;
+    }
+
+    .product-detail-page h3 {
+        font-size: 18px;
+    }
+}

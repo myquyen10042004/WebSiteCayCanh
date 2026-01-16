@@ -1,0 +1,101 @@
+﻿@{
+    ViewData["Title"] = "Home Page";
+}
+
+<link rel="stylesheet" href="~/css/Customer/Home.css" asp-append-version="true" />
+
+<!-- ================= HERO BANNER ================= -->
+<div class="hero-banner">
+    <div class="hero-content">
+        <h1>Không gian xanh cho ngôi nhà của bạn</h1>
+        <p>Khám phá hàng trăm loại cây cảnh đẹp – giá tốt – giao nhanh tận nơi.</p>
+
+        <a href="/CayCanh" class="btn-hero">
+            Xem sản phẩm
+        </a>
+    </div>
+</div>
+
+<!-- ================= DANH MỤC ================= -->
+<div class="container category-section mt-5">
+    <h2 class="section-title">Danh mục cây cảnh</h2>
+
+    <div class="row g-4 mt-3">
+        @foreach (var loai in ViewBag.LoaiCays)
+        {
+            <div class="col-md-3 col-sm-6">
+                <a href="/CayCanh?loai=@loai.LoaiCayID" class="category-item">
+                    <div class="category-box">
+                        <i class="fa-solid fa-leaf"></i>
+                        <span>@loai.TenLoai</span>
+                    </div>
+                </a>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- ================= SẢN PHẨM NỔI BẬT ================= -->
+<div class="container mt-5">
+    <h2 class="section-title">Sản phẩm nổi bật</h2>
+
+    <div class="row g-4 mt-2">
+        @foreach (var item in ViewBag.NoiBat)
+        {
+            <div class="col-md-3 col-sm-6">
+                <div class="product-card">
+                    <img src="~/images/@item.HinhAnh" />
+                    <h4>@item.TenCay</h4>
+                    <p class="price">@string.Format("{0:#,0} đ", item.Gia)</p>
+                    <a href="/CayCanh/ChiTiet/@item.CayCanhID" class="btn-view">Xem chi tiết</a>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- ================= ƯU ĐIỂM ================= -->
+<div class="feature-section">
+    <div class="container">
+        <div class="row text-center">
+
+            <div class="col-md-4">
+                <i class="fa-solid fa-truck-fast feature-icon"></i>
+                <h4>Giao hàng nhanh</h4>
+                <p>Miễn phí nội thành cho đơn từ 300.000 đ</p>
+            </div>
+
+            <div class="col-md-4">
+                <i class="fa-solid fa-seedling feature-icon"></i>
+                <h4>Cây khỏe – dễ chăm</h4>
+                <p>Bảo hành 7 ngày nếu cây gặp vấn đề</p>
+            </div>
+
+            <div class="col-md-4">
+                <i class="fa-solid fa-gift feature-icon"></i>
+                <h4>Quà tặng hấp dẫn</h4>
+                <p>Giảm giá 10% cho khách hàng mới</p>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- ================= SẢN PHẨM MỚI NHẤT ================= -->
+<div class="container mt-5 mb-5">
+    <h2 class="section-title">Sản phẩm mới nhất</h2>
+
+    <div class="row g-4 mt-2">
+        @foreach (var item in ViewBag.MoiNhat)
+        {
+            <div class="col-md-3 col-sm-6">
+                <div class="product-card">
+                    <img src="~/images/@item.HinhAnh" />
+                    <h4>@item.TenCay</h4>
+                    <p class="price">@string.Format("{0:#,0} đ", item.Gia)</p>
+                    <a href="/CayCanh/ChiTiet/@item.CayCanhID" class="btn-view">Xem chi tiết</a>
+                </div>
+            </div>
+        }
+    </div>
+</div>

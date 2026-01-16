@@ -1,0 +1,209 @@
+body {
+    background: #062b26;
+    font-family: 'Segoe UI', sans-serif;
+    color: #fff;
+}
+
+.page-wrapper {
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 20px;
+}
+
+.btn-back {
+    color: #fff;
+    background: #134e48;
+    padding: 8px 16px;
+    border-radius: 8px;
+    text-decoration: none;
+    margin-bottom: 20px;
+    display: inline-block;
+    transition: 0.2s;
+}
+.btn-back:hover {
+    background: #0f3e39;
+}
+
+.page-title {
+    text-align: center;
+    font-size: 28px;
+    margin-bottom: 25px;
+    font-weight: bold;
+}
+
+.card-box {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 20px;
+    border-radius: 18px;
+    margin-bottom: 25px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.section-title {
+    font-size: 18px;
+    color: #4ade80;
+    margin-bottom: 15px;
+    font-weight: bold;
+}
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.info-row span {
+    font-weight: 600;
+}
+.info-row p {
+    margin: 0;
+}
+
+/* Nút lớn */
+.btn-group-box {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.big-btn {
+    padding: 14px;
+    border-radius: 10px;
+    text-align: center;
+    font-size: 16px;
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+    display: block;
+    transition: 0.2s;
+}
+
+.btn-blue { background: #2563eb; }
+.btn-blue:hover { background: #1d4ed8; }
+
+.btn-yellow { background: #fbbf24; color: #000; }
+.btn-yellow:hover { background: #f59e0b; }
+
+.btn-red { background: #dc2626; }
+.btn-red:hover { background: #b91c1c; }
+
+.btn-white {
+    background: #fff;
+    color: #000;
+}
+.btn-white:hover {
+    background: #e5e5e5;
+}
+
+/* =================== POPUP =================== */
+.popup-bg {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(3px);
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+}
+
+.popup-bg.show {
+    display: flex;
+}
+
+.popup-box {
+    width: 480px;
+    background: #0f2f2b;
+    padding: 25px;
+    border-radius: 14px;
+    color: white;
+    box-shadow: 0 0 25px rgba(0,0,0,0.4);
+    animation: popupFade 0.25s ease;
+}
+
+@keyframes popupFade {
+    from { transform: scale(0.9); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+.popup-title {
+    text-align: center;
+    margin-bottom: 20px;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.popup-input {
+    width: 100%;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    border-radius: 8px;
+    border: 1px solid #3d6f65;
+    background: #12453f;
+    color: white;
+}
+
+.popup-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.btn-cancel {
+    background: #555;
+    padding: 10px 18px;
+    border-radius: 6px;
+    color: white;
+    border: none;
+}
+
+.btn-save {
+    background: #1abc9c;
+    padding: 10px 18px;
+    border-radius: 6px;
+    color: white;
+    border: none;
+}
+
+/* popup change password */
+.popup-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+}
+
+.popup-box {
+    background: #0f2f2b;
+    padding: 25px;
+    width: 420px;
+    border-radius: 12px;
+    animation: fadePopup 0.2s ease;
+}
+
+@keyframes fadePopup {
+    from { transform: scale(0.9); opacity: 0; }
+    to   { transform: scale(1); opacity: 1; }
+}
+
+.error {
+    font-size: 13px;
+    color: red;
+    display: block;
+    margin-top: 5px;
+}

@@ -1,0 +1,114 @@
+@model IEnumerable<CayCanhWeb.Models.GioHangChiTiet>
+@{
+    ViewData["Title"] = "Giỏ hàng";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2 class="cart-title">Giỏ hàng của bạn</h2>
+<div class="cart-wrapper">
+    <!-- KHỐI GIỎ HÀNG -->
+    <div class="cart-box">
+
+        @if (!Model.Any())
+        {
+            <h4 class="text-center text-white">Giỏ hàng trống</h4>
+        }
+        else
+        {
+          @foreach (var item in Model)
+            {
+                <div class="cart-item">
+
+                    <!-- CHECKBOX -->
+                    <input type="checkbox" class="cart-check" value="@item.GHCTID" />
+
+                    <!-- HÌNH -->
+                    <img src="~/images/@item.CayCanh!.HinhAnh" class="cart-img" />
+
+                    <div class="cart-info">
+                        <h4 class="cart-name">@item.CayCanh.TenCay</h4>
+                        <p class="cart-price">@String.Format("{0:#,0} đ", item.DonGia)</p>
+                    </div>
+
+                    <!-- SỐ LƯỢNG -->
+                    <div class="cart-qty">
+                        <button class="btn-qty btn-minus" onclick="updateQty(@item.GHCTID, -1)">−</button>
+                        <span>@item.SoLuong</span>
+                        <button class="btn-qty btn-plus" onclick="updateQty(@item.GHCTID, 1)">+</button>
+                    </div>
+
+                    <!-- XÓA -->
+                    <button class="btn-delete" onclick="deleteItem(@item.GHCTID)">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+
+                </div>
+
+                <div class="cart-divider"></div>
+            }
+
+        }
+
+    </div>
+
+    <!-- TỔNG TIỀN -->
+    <div class="cart-total-box">
+        <div class="total-left">
+            Tổng tiền: <strong>@ViewBag.TongTien.ToString("#,0") đ</strong>  
+            &nbsp; | &nbsp;  
+            Tổng số lượng: <strong>@ViewBag.TongSoLuong</strong>
+        </div>
+
+        <button class="btn-buy" onclick="thanhToan()">Mua hàng</button>
+    </div>
+
+</div>
+
+@section Scripts {
+    <script>
+        // Cập nhật số lượng
+        function updateQty(id, change) {
+            let qtySpan = $(`button[onclick="updateQty(${id}, -1)"]`).siblings("span");
+            let qty = parseInt(qtySpan.text());
+
+            // Nếu số lượng = 1 và người dùng bấm "-"
+            if (qty <= 1 && change === -1) {
+                if (!confirm("Bạn có chắc muốn xóa sản phẩm này khỏi giỏ hàng?")) {
+                    return; 
+                }
+            }
+
+            $.post("/Customer/GioHang/UpdateQty", { id: id, change: change }, function (res) {
+                location.reload();
+            });
+        }
+
+        // Xoá sản phẩm
+        function deleteItem(id) {
+            $.post("/Customer/GioHang/DeleteItem", { id: id }, function () {
+                location.reload();
+            });
+        }
+
+        //thanh toán sản phẩm
+        function thanhToan() {
+            let selected = [];
+
+            // lấy các checkbox được chọn
+            document.querySelectorAll(".cart-check:checked").forEach(cb => {
+                selected.push(cb.value);
+            });
+
+            // nếu không chọn sản phẩm nào
+            if (selected.length === 0) {
+                alert("Vui lòng tick chọn sản phẩm bạn muốn thanh toán!");
+                return;
+            }
+
+            // tạo URL và chuyển sang trang thanh toán
+            const url = "/Customer/DatHang/ThanhToan?ids=" + selected.join(",");
+
+            window.location.href = url;
+        }
+    </script>
+}
